@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart' as mui;
+import 'package:obtainium/components/common/app_buttons.dart';
 
 /// Some dependencies (animations 3.x, flex_color_picker, cupertino_ui) are
 /// built on the decoupled `material_ui` package and read *its* `Theme`, a
@@ -15,11 +16,22 @@ class MaterialUiThemeBridge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return mui.Theme(data: materialUiThemeFrom(theme), child: child);
+    return mui.Theme(
+      data: materialUiThemeFrom(
+        theme,
+        expressiveButtons: useMaterialUiButtons(context),
+      ),
+      child: child,
+    );
   }
 }
 
-mui.ThemeData materialUiThemeFrom(ThemeData theme) {
+const _expressive = mui.StyleVariant.material3Expressive;
+
+mui.ThemeData materialUiThemeFrom(
+  ThemeData theme, {
+  bool expressiveButtons = false,
+}) {
   final c = theme.colorScheme;
   return mui.ThemeData(
     useMaterial3: true,
@@ -72,6 +84,18 @@ mui.ThemeData materialUiThemeFrom(ThemeData theme) {
       inversePrimary: c.inversePrimary,
       surfaceTint: c.surfaceTint,
     ),
+    filledButtonTheme: expressiveButtons
+        ? const mui.FilledButtonThemeData(variant: _expressive)
+        : null,
+    elevatedButtonTheme: expressiveButtons
+        ? const mui.ElevatedButtonThemeData(variant: _expressive)
+        : null,
+    outlinedButtonTheme: expressiveButtons
+        ? const mui.OutlinedButtonThemeData(variant: _expressive)
+        : null,
+    iconButtonTheme: expressiveButtons
+        ? const mui.IconButtonThemeData(variant: _expressive)
+        : null,
     canvasColor: theme.canvasColor,
     scaffoldBackgroundColor: theme.scaffoldBackgroundColor,
     fontFamily: theme.textTheme.bodyMedium?.fontFamily,

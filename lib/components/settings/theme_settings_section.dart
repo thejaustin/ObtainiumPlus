@@ -601,13 +601,12 @@ class ThemeSettingsSection extends StatelessWidget {
           child: Column(
             children: [
               for (final mode in ButtonStyleMode.values)
-                if (mode != ButtonStyleMode.expressiveWidgets)
-                  RadioListTile<ButtonStyleMode>(
-                    value: mode,
-                    enabled: available,
-                    title: Text(tr('buttonStyleName_${mode.name}')),
-                    subtitle: Text(tr('buttonStyleDesc_${mode.name}')),
-                  ),
+                RadioListTile<ButtonStyleMode>(
+                  value: mode,
+                  enabled: available,
+                  title: Text(tr('buttonStyleName_${mode.name}')),
+                  subtitle: Text(tr('buttonStyleDesc_${mode.name}')),
+                ),
             ],
           ),
         ),

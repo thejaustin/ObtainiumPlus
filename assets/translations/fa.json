@@ -2112,5 +2112,13 @@
     "updateCheckFrequencyDescription": "How often apps are checked for updates in the background",
     "changelogKindSpeed": "Speed",
     "machineTranslations": "Machine translations",
-    "machineTranslationsDesc": "Where no person has translated a string yet, show an AI-written translation instead of English. Human translations always take priority. Applies after restarting the app."
+    "machineTranslationsDesc": "Where no person has translated a string yet, show an AI-written translation instead of English. Human translations always take priority. Applies after restarting the app.",
+  "buttonStyle": "Button style",
+  "buttonStyleNeedsM3E": "Needs the Material Expressive style",
+  "buttonStyleName_standard": "Standard",
+  "buttonStyleDesc_standard": "Buttons keep a fixed shape",
+  "buttonStyleName_pressMorph": "Expressive (press morph)",
+  "buttonStyleDesc_pressMorph": "Buttons tighten their corners while pressed",
+  "buttonStyleName_expressiveWidgets": "Expressive (Material UI buttons)",
+  "buttonStyleDesc_expressiveWidgets": "Buttons from the Material UI package, with expressive shapes and states"
 }
