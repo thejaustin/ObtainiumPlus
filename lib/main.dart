@@ -242,9 +242,7 @@ SentryEvent? filterShizukuNoise(SentryEvent event, Hint hint) {
     }
   }
   if (event.extra != null) {
-    event = event.copyWith(
-      extra: sanitizeJsonValue(event.extra) as Map<String, dynamic>?,
-    );
+    event.extra = sanitizeJsonValue(event.extra) as Map<String, dynamic>?;
   }
   return event;
 }
@@ -265,7 +263,6 @@ void main() async {
   await SentryFlutter.init((options) {
     options.dsn = sentryDsn;
     options.tracesSampleRate = 0;
-    options.profilesSampleRate = 0;
     options.enableAutoSessionTracking = false;
     options.attachStacktrace = true;
     options.sendDefaultPii = false;
@@ -562,11 +559,11 @@ class _ObtainiumState extends State<Obtainium> {
       if (interval == 0) {
         stopForegroundService();
         try {
-          BackgroundFetch.stop().catchError((_) => 0);
+          BackgroundFetch.stop().catchError((_) => false);
         } catch (_) {}
       } else if (useFG) {
         try {
-          BackgroundFetch.stop().catchError((_) => 0);
+          BackgroundFetch.stop().catchError((_) => false);
         } catch (_) {}
         startForegroundService(false);
       } else {

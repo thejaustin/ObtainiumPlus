@@ -73,9 +73,7 @@ class AuthProvider with ChangeNotifier {
   static const _kPersonalBundle = 'personal_auth_bundle';
   static const _kMicroGEmail = 'microg_email';
 
-  final _storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
-  );
+  final _storage = const FlutterSecureStorage();
 
   AuthBundle? _anonymousBundle;
   AuthBundle? _personalBundle;
@@ -132,10 +130,34 @@ class AuthProvider with ChangeNotifier {
     }
 
     // Email and tokens stored in encrypted secure storage — never in SharedPreferences
+    // flutter_secure_storage 11 dropped the Jetpack (EncryptedSharedPreferences)
+    // backend this store used before v10. v10 migrated it on first access, but
+    // an entry that was never migrated cannot be decrypted any more. Report it
+    // and fall back to "signed out" instead of failing: anonymous tokens are
+    // fetched again on demand, a microG account needs linking again.
+    try {
+      final status = await _storage.checkUpgradeStatus();
+      if (status.state != SecureStorageUpgradeState.ok) {
+        talker.warning(
+          'Secure storage upgrade: ${status.state.name} '
+          '(${status.reason.name}, ${status.entryCount} entries)',
+        );
+      }
+    } catch (_) {}
+
+    Future<String?> readSafe(String key) async {
+      try {
+        return await _storage.read(key: key);
+      } catch (e) {
+        talker.warning('Could not read secure value $key: $e');
+        return null;
+      }
+    }
+
     final results = await Future.wait([
-      _storage.read(key: _kMicroGEmail),
-      _storage.read(key: _kAnonBundle),
-      _storage.read(key: _kPersonalBundle),
+      readSafe(_kMicroGEmail),
+      readSafe(_kAnonBundle),
+      readSafe(_kPersonalBundle),
     ]);
     _microGEmail = results[0];
 
