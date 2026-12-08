@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:hsluv/hsluv.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
@@ -731,7 +732,7 @@ class _GeneratedFormState extends State<GeneratedForm> {
                           child: ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.88,
-                            child: IconButton(
+                            child: AppIconButton(
                               onPressed: () {
                                 setState(() {
                                   var temp =
@@ -772,7 +773,7 @@ class _GeneratedFormState extends State<GeneratedForm> {
                           child: ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.88,
-                            child: IconButton(
+                            child: AppIconButton(
                               onPressed: () {
                                 fn() {
                                   setState(() {
@@ -834,7 +835,7 @@ class _GeneratedFormState extends State<GeneratedForm> {
                           child: ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.88,
-                            child: IconButton(
+                            child: AppIconButton(
                               onPressed: onAddPressed,
                               icon: const Icon(Icons.add),
                               visualDensity: VisualDensity.compact,
@@ -931,7 +932,7 @@ class _GeneratedFormState extends State<GeneratedForm> {
                     child: ScaleTouchWrapper(
                       hapticOnPressDown: true,
                       scaleDownFactor: 0.96,
-                      child: FilledButton.tonalIcon(
+                      child: AppFilledButton.tonalIcon(
                         onPressed: () {
                           values[fieldKey].add(
                             getDefaultValuesFromFormItems(item.items),

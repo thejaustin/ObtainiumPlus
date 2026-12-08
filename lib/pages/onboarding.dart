@@ -1,5 +1,6 @@
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/conditional_blur.dart';
 import 'package:obtainium/utils/logger.dart';
 import 'package:obtainium/components/glass_dialog.dart';
@@ -313,7 +314,7 @@ class _OnboardingPageState extends State<OnboardingPage>
       child: ScaleTouchWrapper(
         hapticOnPressDown: true,
         scaleDownFactor: 0.96,
-        child: FilledButton.tonalIcon(
+        child: AppFilledButton.tonalIcon(
           onPressed: onPressed,
           icon: Icon(
             isGranted ? Icons.check_circle : icon,
@@ -581,7 +582,7 @@ class _OnboardingPageState extends State<OnboardingPage>
                                           ScaleTouchWrapper(
                                             hapticOnPressDown: true,
                                             scaleDownFactor: 0.94,
-                                            child: FilledButton(
+                                            child: AppFilledButton(
                                               onPressed: () =>
                                                   Navigator.pop(ctx),
                                               child: const Text('OK'),
@@ -604,7 +605,7 @@ class _OnboardingPageState extends State<OnboardingPage>
                                           ScaleTouchWrapper(
                                             hapticOnPressDown: true,
                                             scaleDownFactor: 0.94,
-                                            child: FilledButton(
+                                            child: AppFilledButton(
                                               onPressed: () =>
                                                   Navigator.pop(ctx),
                                               child: const Text('OK'),
@@ -667,7 +668,7 @@ class _OnboardingPageState extends State<OnboardingPage>
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  trailing: IconButton(
+                                  trailing: AppIconButton(
                                     icon: const Icon(
                                       Icons.delete_outline,
                                       size: 18,
@@ -693,7 +694,7 @@ class _OnboardingPageState extends State<OnboardingPage>
                           context,
                         ).borderRadiusOf(ShapeRole.input),
                       ),
-                      suffixIcon: IconButton(
+                      suffixIcon: AppIconButton(
                         icon: const Icon(Icons.add),
                         tooltip: tr('add'),
                         onPressed: () async {
@@ -1099,7 +1100,7 @@ class _OnboardingPageState extends State<OnboardingPage>
             ScaleTouchWrapper(
               hapticOnPressDown: true,
               scaleDownFactor: 0.94,
-              child: FilledButton(
+              child: AppFilledButton(
                 onPressed: () => Navigator.pop(context, true),
                 child: Text(tr('enable')),
               ),

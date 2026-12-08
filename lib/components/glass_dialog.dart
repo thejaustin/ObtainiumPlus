@@ -2,6 +2,7 @@ import 'package:obtainium/utils/app_shapes.dart';
 import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/utils/app_constants.dart';
 import 'package:obtainium/utils/haptic_utils.dart';
@@ -191,7 +192,7 @@ class GlassDialog extends StatelessWidget {
             ),
           ),
           if (showCloseButton)
-            IconButton(
+            AppIconButton(
               icon: const Icon(Icons.close_rounded, size: 20),
               tooltip:
                   Localizations.of<MaterialLocalizations>(

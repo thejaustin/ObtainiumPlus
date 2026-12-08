@@ -6,6 +6,7 @@ import 'package:obtainium/components/common/drag_handle.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/utils/modal_utils.dart';
 import 'package:obtainium/utils/app_utils.dart';
 import 'package:obtainium/utils/haptic_utils.dart';
@@ -372,7 +373,7 @@ class _CommandCenterState extends State<CommandCenter> {
                             hintText: tr('searchOrPasteUrl'),
                             prefixIcon: const Icon(Icons.search),
                             suffixIcon: _query.isNotEmpty
-                                ? IconButton(
+                                ? AppIconButton(
                                     icon: const Icon(Icons.clear_rounded),
                                     tooltip: tr('clear'),
                                     onPressed: () {
@@ -381,7 +382,7 @@ class _CommandCenterState extends State<CommandCenter> {
                                       _onSearchChanged('');
                                     },
                                   )
-                                : IconButton(
+                                : AppIconButton(
                                     icon: const Icon(
                                       Icons.content_paste_rounded,
                                       size: 20,
@@ -714,7 +715,7 @@ class _CommandCenterState extends State<CommandCenter> {
                             ],
                           ),
                         ),
-                        IconButton(
+                        AppIconButton(
                           icon: const Icon(Icons.close_rounded, size: 20),
                           tooltip: tr('cancel'),
                           onPressed: () {
@@ -929,7 +930,7 @@ class _CommandCenterState extends State<CommandCenter> {
                   ),
                   const SizedBox(width: 8),
                   if (isDownloading)
-                    IconButton(
+                    AppIconButton(
                       icon: const Icon(Icons.close_rounded, size: 20),
                       tooltip: tr('cancel'),
                       onPressed: () {
@@ -941,7 +942,7 @@ class _CommandCenterState extends State<CommandCenter> {
                     ScaleTouchWrapper(
                       hapticOnPressDown: true,
                       scaleDownFactor: 0.90,
-                      child: IconButton.filledTonal(
+                      child: AppIconButton.filledTonal(
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(
                           Icons.install_mobile_rounded,
@@ -960,7 +961,7 @@ class _CommandCenterState extends State<CommandCenter> {
                     ScaleTouchWrapper(
                       hapticOnPressDown: true,
                       scaleDownFactor: 0.90,
-                      child: IconButton.filledTonal(
+                      child: AppIconButton.filledTonal(
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.download_rounded, size: 18),
                         tooltip: tr('install'),
@@ -1131,7 +1132,7 @@ class _CommandCenterState extends State<CommandCenter> {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
+                        AppIconButton(
                           icon: const Icon(Icons.tune_rounded),
                           tooltip: tr('advancedOptions'),
                           onPressed: () => _openAddApp(url),
@@ -1143,7 +1144,7 @@ class _CommandCenterState extends State<CommandCenter> {
                           ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.90,
-                            child: FilledButton.tonalIcon(
+                            child: AppFilledButton.tonalIcon(
                               style: FilledButton.styleFrom(
                                 visualDensity: VisualDensity.compact,
                                 padding: const EdgeInsets.symmetric(
@@ -1181,7 +1182,7 @@ class _CommandCenterState extends State<CommandCenter> {
                             ),
                           )
                         else
-                          IconButton(
+                          AppIconButton(
                             icon: Icon(
                               Icons.add_circle_outline_rounded,
                               color: theme.colorScheme.primary,
@@ -1324,7 +1325,7 @@ class _CommandCenterState extends State<CommandCenter> {
                   ScaleTouchWrapper(
                     hapticOnPressDown: true,
                     scaleDownFactor: 0.94,
-                    child: FilledButton.tonalIcon(
+                    child: AppFilledButton.tonalIcon(
                       style: FilledButton.styleFrom(
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.symmetric(

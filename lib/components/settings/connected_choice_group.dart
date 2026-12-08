@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/theme/settings_tokens.dart';
 import 'package:obtainium/utils/haptic_utils.dart';
 import 'package:obtainium/utils/motion.dart';
@@ -62,7 +63,7 @@ class ConnectedChoiceGroup<T> extends StatelessWidget {
     return Semantics(
       button: true,
       value: options[value],
-      child: FilledButton.tonal(
+      child: AppFilledButton.tonal(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(SettingsTokens.choiceHeight),
           alignment: AlignmentDirectional.centerStart,

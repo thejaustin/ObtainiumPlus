@@ -7,6 +7,7 @@ import 'package:obtainium/utils/haptic_utils.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:android_package_manager/android_package_manager.dart';
 import 'package:obtainium/components/app_icon_shimmer.dart';
@@ -516,7 +517,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                                     vertical: 12,
                                   ),
                                   suffixIcon: hasText
-                                      ? IconButton(
+                                      ? AppIconButton(
                                           icon: const Icon(
                                             Icons.clear,
                                             size: 18,
@@ -541,7 +542,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                       ScaleTouchWrapper(
                         scaleDownFactor: 0.92,
                         hapticOnPressDown: true,
-                        child: IconButton.filled(
+                        child: AppIconButton.filled(
                           icon: const Icon(Icons.add),
                           tooltip: tr('add'),
                           onPressed: () => addLabel(controller.text),
@@ -566,7 +567,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                       ScaleTouchWrapper(
                         hapticOnPressDown: true,
                         scaleDownFactor: 0.94,
-                        child: FilledButton(
+                        child: AppFilledButton(
                           onPressed: () {
                             setState(
                               () => _appLabels[packageName] = selectedLabels
@@ -722,7 +723,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                               ScaleTouchWrapper(
                                 hapticOnPressDown: true,
                                 scaleDownFactor: 0.88,
-                                child: IconButton(
+                                child: AppIconButton(
                                   icon: Icon(
                                     allFilteredSelected
                                         ? Icons.deselect_rounded
@@ -738,7 +739,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                             ScaleTouchWrapper(
                               hapticOnPressDown: true,
                               scaleDownFactor: 0.88,
-                              child: IconButton(
+                              child: AppIconButton(
                                 icon: Icon(
                                   _viewMode == SystemAppViewMode.list
                                       ? Icons.grid_view_outlined
@@ -804,7 +805,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                             ScaleTouchWrapper(
                               hapticOnPressDown: true,
                               scaleDownFactor: 0.88,
-                              child: IconButton(
+                              child: AppIconButton(
                                 icon: Icon(
                                   _showSystemApps
                                       ? Icons.system_update_rounded
@@ -817,7 +818,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                             ScaleTouchWrapper(
                               hapticOnPressDown: true,
                               scaleDownFactor: 0.88,
-                              child: IconButton(
+                              child: AppIconButton(
                                 icon: const Icon(Icons.close),
                                 onPressed: () => Navigator.pop(context),
                                 tooltip: tr('close'),
@@ -899,7 +900,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                                 ? null
                                 : [
                                     if (_searchQuery.isNotEmpty)
-                                      IconButton(
+                                      AppIconButton(
                                         icon: const Icon(Icons.clear, size: 20),
                                         tooltip: tr('clear'),
                                         onPressed: () =>
@@ -1087,7 +1088,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
             ScaleTouchWrapper(
               hapticOnPressDown: true,
               scaleDownFactor: 0.88,
-              child: IconButton(
+              child: AppIconButton(
                 icon: Icon(
                   allFilteredSelected
                       ? Icons.deselect_rounded
@@ -1102,7 +1103,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.88,
-            child: IconButton(
+            child: AppIconButton(
               icon: Icon(
                 _viewMode == SystemAppViewMode.list
                     ? Icons.grid_view_outlined
@@ -1164,7 +1165,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.88,
-            child: IconButton(
+            child: AppIconButton(
               icon: Icon(
                 _showSystemApps
                     ? Icons.system_update_rounded
@@ -1238,7 +1239,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                         ? null
                         : [
                             if (_searchQuery.isNotEmpty)
-                              IconButton(
+                              AppIconButton(
                                 icon: const Icon(Icons.clear, size: 20),
                                 tooltip: tr('clear'),
                                 onPressed: () =>
@@ -1543,7 +1544,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                   ScaleTouchWrapper(
                     hapticOnPressDown: true,
                     scaleDownFactor: 0.88,
-                    child: IconButton(
+                    child: AppIconButton(
                       icon: const Icon(Icons.label_outline, size: 20),
                       onPressed: () => _showLabelEditor(pkg.packageName!),
                       tooltip: tr('editLabels'),
@@ -1664,7 +1665,7 @@ class _SystemAppSelectorState extends State<SystemAppSelector> {
                       ScaleTouchWrapper(
                         hapticOnPressDown: true,
                         scaleDownFactor: 0.88,
-                        child: IconButton(
+                        child: AppIconButton(
                           icon: const Icon(Icons.label_outline, size: 16),
                           onPressed: () => _showLabelEditor(pkg.packageName!),
                           tooltip: tr('editLabels'),

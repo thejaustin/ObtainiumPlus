@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
@@ -66,7 +67,7 @@ class _TalkerScreenState extends State<TalkerScreen> {
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.88,
-            child: IconButton(
+            child: AppIconButton(
               icon: const Icon(Icons.copy_rounded),
               tooltip: tr('copyAllToClipboard'),
               onPressed: () {
@@ -86,7 +87,7 @@ class _TalkerScreenState extends State<TalkerScreen> {
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.88,
-            child: IconButton(
+            child: AppIconButton(
               icon: const Icon(Icons.delete_sweep_rounded),
               tooltip: tr('clearHistory'),
               onPressed: () {

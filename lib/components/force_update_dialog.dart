@@ -5,6 +5,7 @@ import 'package:obtainium/components/common/expressive_progress_indicator.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/main.dart' show globalNavigatorKey;
 import 'package:obtainium/models/app.dart';
 import 'package:obtainium/providers/apps_provider.dart';
@@ -295,7 +296,7 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog> {
                       ScaleTouchWrapper(
                         hapticOnPressDown: true,
                         scaleDownFactor: 0.94,
-                        child: IconButton.outlined(
+                        child: AppIconButton.outlined(
                           tooltip: tr('openReleasePage'),
                           onPressed: _openReleasesPage,
                           icon: const Icon(Icons.open_in_new_rounded, size: 18),
@@ -305,7 +306,7 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog> {
                       ScaleTouchWrapper(
                         hapticOnPressDown: true,
                         scaleDownFactor: 0.94,
-                        child: FilledButton.icon(
+                        child: AppFilledButton.icon(
                           onPressed: _isUpdating ? null : _handleUpdate,
                           icon: _isUpdating
                               ? const SizedBox(

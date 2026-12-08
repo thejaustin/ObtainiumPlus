@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/conditional_blur.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/components/settings/settings_section.dart';
@@ -215,7 +216,7 @@ class _ExpressiveSettingsGroupState extends State<ExpressiveSettingsGroup>
               ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.88,
-                child: IconButton(
+                child: AppIconButton(
                   icon: const Icon(Icons.restore_rounded, size: 20),
                   onPressed: widget.onReset,
                   tooltip: tr('resetToDefault'),
@@ -313,7 +314,7 @@ class _ExpressiveSettingsGroupState extends State<ExpressiveSettingsGroup>
                   ScaleTouchWrapper(
                     hapticOnPressDown: true,
                     scaleDownFactor: 0.88,
-                    child: IconButton(
+                    child: AppIconButton(
                       icon: const Icon(Icons.restore_rounded, size: 20),
                       onPressed: widget.onReset,
                       tooltip: tr('resetToDefault'),

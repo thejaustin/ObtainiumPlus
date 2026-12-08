@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:http/http.dart';
 import 'package:obtainium/components/changelog/changelog_parser.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
@@ -574,7 +575,7 @@ class _ChangelogTimelineState extends State<ChangelogTimeline> {
               ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
             const SizedBox(height: 8),
-            OutlinedButton.icon(
+            AppOutlinedButton.icon(
               icon: const Icon(Icons.refresh_rounded, size: 16),
               label: Text(tr('retry')),
               onPressed: () {
@@ -1617,7 +1618,7 @@ class _ErrorState extends StatelessWidget {
                 ScaleTouchWrapper(
                   hapticOnPressDown: true,
                   scaleDownFactor: 0.94,
-                  child: OutlinedButton.icon(
+                  child: AppOutlinedButton.icon(
                     icon: const Icon(Icons.refresh_rounded, size: 16),
                     label: Text(tr('retry')),
                     onPressed: onRetry,
@@ -1626,7 +1627,7 @@ class _ErrorState extends StatelessWidget {
                 ScaleTouchWrapper(
                   hapticOnPressDown: true,
                   scaleDownFactor: 0.94,
-                  child: FilledButton.tonalIcon(
+                  child: AppFilledButton.tonalIcon(
                     icon: const Icon(Icons.open_in_new_rounded, size: 16),
                     label: const Text('GitHub'),
                     onPressed: () => launchUrlString(
@@ -1750,7 +1751,7 @@ class _CachedHint extends StatelessWidget {
               ).textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-          IconButton(
+          AppIconButton(
             icon: const Icon(Icons.refresh_rounded, size: 18),
             tooltip: tr('retry'),
             visualDensity: VisualDensity.compact,

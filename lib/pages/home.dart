@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:app_links/app_links.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/dcl_warning_dialog.dart';
 import 'package:obtainium/pages/onboarding.dart';
 import 'package:permission_handler/permission_handler.dart'
@@ -674,7 +675,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
               ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.88,
-                child: IconButton(
+                child: AppIconButton(
                   icon: const Icon(Icons.settings_rounded),
                   tooltip: tr('settings'),
                   onPressed: () {

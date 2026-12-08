@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:obtainium/components/custom_app_bar.dart';
@@ -439,7 +440,7 @@ class SettingsPageState extends State<SettingsPage> {
                             leading: const Icon(Icons.search, size: 20),
                             trailing: [
                               if (_searchQuery.isNotEmpty)
-                                IconButton(
+                                AppIconButton(
                                   visualDensity: VisualDensity.compact,
                                   tooltip: tr('clear'),
                                   icon: const Icon(Icons.clear, size: 18),
@@ -705,7 +706,7 @@ class SettingsPageState extends State<SettingsPage> {
     return ScaleTouchWrapper(
       hapticOnPressDown: false,
       scaleDownFactor: 0.88,
-      child: IconButton(
+      child: AppIconButton(
         visualDensity: VisualDensity.compact,
         tooltip: tr('plusUseCompactSettings'),
         icon: Icon(
@@ -741,7 +742,7 @@ class SettingsPageState extends State<SettingsPage> {
       ScaleTouchWrapper(
         hapticOnPressDown: true,
         scaleDownFactor: 0.88,
-        child: IconButton(
+        child: AppIconButton(
           visualDensity: VisualDensity.compact,
           tooltip: tr('customizeSettingsLayout'),
           icon: Icon(
@@ -764,7 +765,7 @@ class SettingsPageState extends State<SettingsPage> {
           return ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.88,
-            child: IconButton(
+            child: AppIconButton(
               visualDensity: VisualDensity.compact,
               tooltip: (v != null && v.isNotEmpty)
                   ? '${tr('viewChangelog')} ($v)'
@@ -1154,7 +1155,7 @@ class _SettingsEmptyState extends StatelessWidget {
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.94,
-            child: FilledButton.tonalIcon(
+            child: AppFilledButton.tonalIcon(
               onPressed: () {
                 AppHaptics.selectionClick();
                 onClear();

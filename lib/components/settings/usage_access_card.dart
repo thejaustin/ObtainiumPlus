@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/services/shizuku_status_service.dart';
@@ -309,7 +310,7 @@ class _UsageAccessCardState extends State<UsageAccessCard>
                     child: ScaleTouchWrapper(
                       hapticOnPressDown: true,
                       scaleDownFactor: 0.94,
-                      child: FilledButton.icon(
+                      child: AppFilledButton.icon(
                         onPressed: _isGrantingShizuku
                             ? null
                             : _grantWithShizuku,
@@ -342,7 +343,7 @@ class _UsageAccessCardState extends State<UsageAccessCard>
                   ScaleTouchWrapper(
                     hapticOnPressDown: true,
                     scaleDownFactor: 0.94,
-                    child: OutlinedButton.icon(
+                    child: AppOutlinedButton.icon(
                       onPressed: _openSettings,
                       icon: const Icon(Icons.settings_outlined, size: 16),
                       label: Text(tr('settings')),
@@ -372,7 +373,7 @@ class _UsageAccessCardState extends State<UsageAccessCard>
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
                   ),
-                  OutlinedButton.icon(
+                  AppOutlinedButton.icon(
                     onPressed: _openSettings,
                     icon: const Icon(Icons.open_in_new_rounded, size: 14),
                     label: Text(tr('systemSettings')),

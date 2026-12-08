@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:provider/provider.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/providers/settings_provider.dart';
@@ -110,7 +111,7 @@ class _TipCard extends StatelessWidget {
             ScaleTouchWrapper(
               hapticOnPressDown: true,
               scaleDownFactor: 0.88,
-              child: IconButton(
+              child: AppIconButton(
                 icon: const Icon(Icons.close, size: 20),
                 tooltip: tr('close'),
                 color: onColor,

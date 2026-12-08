@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/utils/card_tint.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
@@ -169,7 +170,7 @@ class _AppListTileState extends State<AppListTile>
               },
               child: Text(tr('markAsSame')),
             ),
-            FilledButton(
+            AppFilledButton(
               onPressed: () {
                 appsProvider.downloadAndInstallLatestApps([
                   appInMemory.app.id,
@@ -441,7 +442,7 @@ class _AppListTileState extends State<AppListTile>
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.88,
-            child: IconButton(
+            child: AppIconButton(
               visualDensity: isCompact
                   ? VisualDensity.compact
                   : VisualDensity.standard,
@@ -1343,7 +1344,7 @@ class _AppListTileState extends State<AppListTile>
                                                 ),
                                                 if (downloadProgress >= 0) ...[
                                                   const SizedBox(width: 4),
-                                                  IconButton(
+                                                  AppIconButton(
                                                     padding: EdgeInsets.zero,
                                                     constraints:
                                                         const BoxConstraints(

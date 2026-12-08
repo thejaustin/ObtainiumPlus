@@ -7,6 +7,7 @@ import 'package:obtainium/components/common/conditional_blur.dart';
 import 'package:obtainium/components/common/drag_handle.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/components/generated_form.dart';
 import 'package:obtainium/components/generated_form_modal.dart';
@@ -472,7 +473,7 @@ class _OmnibarState extends State<Omnibar> {
                             child: Semantics(
                               label: tr('clear'),
                               button: true,
-                              child: IconButton(
+                              child: AppIconButton(
                                 icon: const Icon(Icons.clear, size: 20),
                                 tooltip: tr('clear'),
                                 onPressed: () {
@@ -491,7 +492,7 @@ class _OmnibarState extends State<Omnibar> {
                                   child: Semantics(
                                     label: tr('paste'),
                                     button: true,
-                                    child: IconButton(
+                                    child: AppIconButton(
                                       icon: const Icon(
                                         Icons.content_paste_rounded,
                                         size: 19,
@@ -532,7 +533,7 @@ class _OmnibarState extends State<Omnibar> {
                               child: Semantics(
                                 label: tr('add'),
                                 button: true,
-                                child: FilledButton.tonal(
+                                child: AppFilledButton.tonal(
                                   onPressed: _isValidUrl
                                       ? () {
                                           final text = _controller.text.trim();
@@ -595,7 +596,7 @@ class _OmnibarState extends State<Omnibar> {
                                     child: Semantics(
                                       label: tr('search'),
                                       button: true,
-                                      child: FilledButton.tonalIcon(
+                                      child: AppFilledButton.tonalIcon(
                                         onPressed: () {
                                           AppHaptics.selectionClick();
                                           final query = _controller.text.trim();

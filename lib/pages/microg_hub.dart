@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/custom_app_bar.dart';
 import 'package:provider/provider.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
@@ -118,7 +119,7 @@ class _MicroGHubPageState extends State<MicroGHubPage> {
               ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.94,
-                child: FilledButton(
+                child: AppFilledButton(
                   onPressed: () => Navigator.pop(context),
                   child: Text(tr('close')),
                 ),
@@ -222,7 +223,7 @@ class _MicroGHubPageState extends State<MicroGHubPage> {
                     child: ScaleTouchWrapper(
                       hapticOnPressDown: true,
                       scaleDownFactor: 0.97,
-                      child: FilledButton.icon(
+                      child: AppFilledButton.icon(
                         onPressed: () {
                           AppHaptics.selectionClick();
                           _startDeployment();
@@ -281,7 +282,7 @@ class _MicroGHubPageState extends State<MicroGHubPage> {
                 child: ScaleTouchWrapper(
                   hapticOnPressDown: true,
                   scaleDownFactor: 0.96,
-                  child: FilledButton(
+                  child: AppFilledButton(
                     onPressed: () {
                       AppHaptics.selectionClick();
                       setState(() => _isDownloading = false);

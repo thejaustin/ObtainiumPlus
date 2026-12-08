@@ -38,6 +38,7 @@ import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/apps/app_list_view.dart';
 import 'package:obtainium/components/sort_filter_panel.dart';
 import 'package:obtainium/components/custom_app_bar.dart';
@@ -985,7 +986,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                             ScaleTouchWrapper(
                               hapticOnPressDown: true,
                               scaleDownFactor: 0.96,
-                              child: FilledButton.icon(
+                              child: AppFilledButton.icon(
                                 onPressed: () {
                                   AppHaptics.selectionClick();
                                   CommandCenter.show(
@@ -1002,7 +1003,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                           ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.96,
-                            child: OutlinedButton.icon(
+                            child: AppOutlinedButton.icon(
                               onPressed: () {
                                 AppHaptics.selectionClick();
                                 setState(() {
@@ -1053,7 +1054,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
       return ScaleTouchWrapper(
         scaleDownFactor: 0.92,
         hapticOnPressDown: !appsProvider.areDownloadsRunning(),
-        child: IconButton.filledTonal(
+        child: AppIconButton.filledTonal(
           visualDensity: VisualDensity.compact,
           style: IconButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.primaryContainer,
@@ -1915,7 +1916,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
       return [
         ScaleTouchWrapper(
           hapticOnPressDown: hasObtainWork,
-          child: IconButton(
+          child: AppIconButton(
             visualDensity: VisualDensity.compact,
             onPressed: getMassObtainFunction(),
             tooltip: selectedAppIds.isEmpty
@@ -1926,7 +1927,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
         ),
         ScaleTouchWrapper(
           hapticOnPressDown: selectedAppIds.isNotEmpty,
-          child: IconButton(
+          child: AppIconButton(
             visualDensity: VisualDensity.compact,
             onPressed: selectedAppIds.isEmpty
                 ? null
@@ -1943,7 +1944,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
         ),
         ScaleTouchWrapper(
           hapticOnPressDown: selectedAppIds.isNotEmpty,
-          child: IconButton(
+          child: AppIconButton(
             visualDensity: VisualDensity.compact,
             onPressed: selectedAppIds.isEmpty ? null : launchCategorizeDialog(),
             tooltip: tr('categorize'),
@@ -1952,7 +1953,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
         ),
         ScaleTouchWrapper(
           hapticOnPressDown: selectedAppIds.isNotEmpty,
-          child: IconButton(
+          child: AppIconButton(
             visualDensity: VisualDensity.compact,
             onPressed: selectedAppIds.isEmpty ? null : showMoreOptionsDialog,
             tooltip: tr('more'),
@@ -2053,7 +2054,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
             getSelectAllButton(),
             ScaleTouchWrapper(
               hapticOnPressDown: true,
-              child: IconButton(
+              child: AppIconButton(
                 color: colorScheme.primary,
                 style: const ButtonStyle(visualDensity: VisualDensity.compact),
                 tooltip: isFilterOff
@@ -2077,7 +2078,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
             ),
             ScaleTouchWrapper(
               hapticOnPressDown: true,
-              child: IconButton(
+              child: AppIconButton(
                 color: colorScheme.primary,
                 style: const ButtonStyle(visualDensity: VisualDensity.compact),
                 tooltip: isGrid ? tr('listView') : tr('gridView'),
@@ -2242,7 +2243,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                           ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.88,
-                            child: IconButton(
+                            child: AppIconButton(
                               icon: const Icon(Icons.search_rounded),
                               tooltip: tr('search'),
                               onPressed: () {
@@ -2262,7 +2263,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                                   hapticOnPressDown: true,
                                   scaleDownFactor: 0.88,
                                   child: refreshProgress == null
-                                      ? IconButton(
+                                      ? AppIconButton(
                                           onPressed: () {
                                             AppHaptics.selectionClick();
                                             _refreshIndicatorKey.currentState
@@ -2273,7 +2274,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                                           ),
                                           tooltip: tr('refresh'),
                                         )
-                                      : IconButton(
+                                      : AppIconButton(
                                           onPressed: () {
                                             AppHaptics.selectionClick();
                                             context
@@ -2313,7 +2314,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                         ScaleTouchWrapper(
                           hapticOnPressDown: true,
                           scaleDownFactor: 0.88,
-                          child: IconButton(
+                          child: AppIconButton(
                             icon: Icon(
                               viewSettings.globalViewMode == ViewMode.grid
                                   ? Icons.view_list_rounded
@@ -2337,7 +2338,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                         ScaleTouchWrapper(
                           hapticOnPressDown: true,
                           scaleDownFactor: 0.88,
-                          child: IconButton(
+                          child: AppIconButton(
                             icon: Icon(
                               filter.isIdenticalTo(
                                     neutralFilter,
@@ -2379,7 +2380,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                           ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.88,
-                            child: IconButton(
+                            child: AppIconButton(
                               icon: const Icon(Icons.settings_rounded),
                               tooltip: tr('settings'),
                               onPressed: () {
@@ -2739,7 +2740,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
+                        AppIconButton(
                           icon: const Icon(Icons.tune_rounded),
                           tooltip: tr('advancedOptions'),
                           onPressed: () {
@@ -2759,7 +2760,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                             ),
                           )
                         else
-                          IconButton(
+                          AppIconButton(
                             icon: Icon(
                               Icons.add_circle_outline_rounded,
                               color: cs.primary,
@@ -3088,7 +3089,7 @@ class _BulkUpdateDialogState extends State<_BulkUpdateDialog> {
           },
           child: Text(tr('cancel')),
         ),
-        FilledButton(
+        AppFilledButton(
           onPressed: selectedIds.isEmpty
               ? null
               : () {

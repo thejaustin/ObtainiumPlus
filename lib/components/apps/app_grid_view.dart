@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/utils/motion.dart';
 import 'package:obtainium/components/app_grid_tile.dart';
 import 'package:obtainium/components/apps/app_actions_context_menu.dart';
@@ -364,7 +365,7 @@ class _AppGridViewState extends State<AppGridView> {
               trailingAction: pinnedApps.length > 1
                   ? ScaleTouchWrapper(
                       scaleDownFactor: 0.94,
-                      child: FilledButton.tonalIcon(
+                      child: AppFilledButton.tonalIcon(
                         onPressed: () {
                           AppHaptics.selectionClick();
                           setState(() => _isReordering = !_isReordering);

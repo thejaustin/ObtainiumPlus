@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialUiCompatibilityBridge;
 import 'package:flutter/services.dart';
@@ -47,7 +48,7 @@ Future<bool> showConfirmDialog(
           onPressed: () => Navigator.of(ctx).pop(false),
           child: Text(cancelText ?? tr('no')),
         ),
-        FilledButton(
+        AppFilledButton(
           autofocus: autofocusConfirm,
           onPressed: () => Navigator.of(ctx).pop(true),
           child: Text(confirmText ?? tr('yes')),
@@ -94,7 +95,7 @@ void showMessage(dynamic e, BuildContext context, {bool isError = false}) {
         icon: Icons.error_outline_rounded,
         content: Text(e.toString()),
         actions: [
-          FilledButton.tonal(
+          AppFilledButton.tonal(
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(tr('ok')),
           ),
@@ -142,7 +143,7 @@ void showMessage(dynamic e, BuildContext context, {bool isError = false}) {
             child: Text(e.toString()),
           ),
           actions: [
-            FilledButton.tonal(
+            AppFilledButton.tonal(
               autofocus: isTV,
               onPressed: () {
                 Navigator.of(ctx).pop(null);
@@ -374,7 +375,7 @@ class DownloadCancelButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return AppIconButton(
       icon: const Icon(Icons.close),
       iconSize: 20,
       visualDensity: VisualDensity.compact,
@@ -834,7 +835,7 @@ class ToggleTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (helpWidgets.isNotEmpty)
-              IconButton(
+              AppIconButton(
                 icon: const Icon(Icons.help_outline),
                 tooltip: tr('about'),
                 onPressed: () =>
@@ -941,7 +942,7 @@ class _NumericOptionSliderTileState extends State<NumericOptionSliderTile> {
     final Widget slider = context.read<SettingsProvider>().isTV
         ? Row(
             children: [
-              IconButton(
+              AppIconButton(
                 icon: const Icon(Icons.remove),
                 onPressed: sliderVal <= 0
                     ? null
@@ -953,7 +954,7 @@ class _NumericOptionSliderTileState extends State<NumericOptionSliderTile> {
                       },
               ),
               Expanded(child: Text(_label, textAlign: TextAlign.center)),
-              IconButton(
+              AppIconButton(
                 icon: const Icon(Icons.add),
                 onPressed: sliderVal >= max
                     ? null

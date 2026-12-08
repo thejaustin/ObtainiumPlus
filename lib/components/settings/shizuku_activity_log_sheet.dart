@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/services/shizuku_telemetry_service.dart';
@@ -111,7 +112,7 @@ class _ShizukuActivityLogSheetContentState
                 ScaleTouchWrapper(
                   hapticOnPressDown: true,
                   scaleDownFactor: 0.88,
-                  child: IconButton(
+                  child: AppIconButton(
                     tooltip: tr('copyToClipboard'),
                     icon: const Icon(Icons.copy_rounded, size: 20),
                     onPressed: _copyLogToClipboard,
@@ -120,7 +121,7 @@ class _ShizukuActivityLogSheetContentState
                 ScaleTouchWrapper(
                   hapticOnPressDown: true,
                   scaleDownFactor: 0.88,
-                  child: IconButton(
+                  child: AppIconButton(
                     tooltip: tr('clear'),
                     icon: const Icon(Icons.delete_outline_rounded, size: 20),
                     onPressed: _clearLog,

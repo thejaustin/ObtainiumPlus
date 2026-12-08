@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/conditional_blur.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
 import 'package:obtainium/models/app_in_memory.dart';
@@ -596,7 +597,7 @@ class _ActiveDownloadTile extends StatelessWidget {
                   ),
                 ),
                 if (!isFinishingOrInstalling)
-                  IconButton(
+                  AppIconButton(
                     icon: const Icon(Icons.close_rounded, size: 18),
                     tooltip: tr('cancel'),
                     visualDensity: VisualDensity.compact,

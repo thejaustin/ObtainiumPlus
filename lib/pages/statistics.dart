@@ -11,6 +11,7 @@ import 'package:obtainium/components/common/conditional_blur.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/pages/add_app.dart';
 import 'package:obtainium/utils/modal_utils.dart';
@@ -130,7 +131,7 @@ class _StatisticsPageState extends State<StatisticsPage>
               ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.88,
-                child: IconButton(
+                child: AppIconButton(
                   icon: const Icon(Icons.share),
                   onPressed: () => _exportStats(
                     snapshot.data!,

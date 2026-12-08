@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:obtainium/utils/app_shapes.dart';
@@ -104,7 +105,7 @@ class _ErrorAppState extends State<ErrorApp> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              IconButton(
+                              AppIconButton(
                                 icon: const Icon(
                                   Icons.bug_report_outlined,
                                   color: Colors.white,
@@ -209,7 +210,7 @@ class _ErrorAppState extends State<ErrorApp> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              ElevatedButton.icon(
+                              AppElevatedButton.icon(
                                 onPressed: _reportToGitHub,
                                 icon: const Icon(Icons.launch_outlined),
                                 label: Text(
@@ -221,7 +222,7 @@ class _ErrorAppState extends State<ErrorApp> {
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              OutlinedButton.icon(
+                              AppOutlinedButton.icon(
                                 onPressed: _followIssue,
                                 icon: const Icon(
                                   Icons.notifications_active_outlined,
@@ -315,7 +316,7 @@ class _ErrorAppState extends State<ErrorApp> {
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               onConfirm();
@@ -338,7 +339,7 @@ class _ErrorAppState extends State<ErrorApp> {
           'The repair action has been applied. Please restart Obtainium+ to see if the issue is resolved.',
         ),
         actions: [
-          FilledButton(
+          AppFilledButton(
             onPressed: () => SystemNavigator.pop(),
             child: const Text('Close App'),
           ),

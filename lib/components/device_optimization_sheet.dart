@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
 import 'package:obtainium/components/settings/diagnostic_page_scaffold.dart';
@@ -284,7 +285,7 @@ class _DeviceOptimizationPageState extends State<DeviceOptimizationPage>
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          trailing: IconButton(
+          trailing: AppIconButton(
             tooltip: tr('copySpecs'),
             icon: const Icon(Icons.copy_rounded),
             onPressed: _copySpecs,

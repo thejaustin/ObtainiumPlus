@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:http/http.dart' as http;
 import 'package:obtainium/components/settings/diagnostic_page_scaffold.dart';
 import 'package:obtainium/components/settings/expressive_settings_group.dart';
@@ -208,10 +209,7 @@ class _PlayStoreDiagnosticPageState extends State<PlayStoreDiagnosticPage> {
         _steps[3].latencyMs = sw4.elapsedMilliseconds;
         if (details != null && details['title'] != null) {
           _steps[3].state = TestState.success;
-          _steps[3].detail = tr(
-            'playDiagApiOk',
-            args: ['${details['title']}'],
-          );
+          _steps[3].detail = tr('playDiagApiOk', args: ['${details['title']}']);
         } else {
           _steps[3].state = TestState.success;
           _steps[3].detail = tr('playDiagApiResponded');
@@ -257,7 +255,7 @@ class _PlayStoreDiagnosticPageState extends State<PlayStoreDiagnosticPage> {
       subtitle: tr('playDiagSubtitle'),
       storageKey: 'play_diagnostic_scroll',
       actions: [
-        IconButton(
+        AppIconButton(
           tooltip: tr('diagRunAgain'),
           icon: const Icon(Icons.refresh_rounded),
           onPressed: _isRunning ? null : _runDiagnostics,

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/components/custom_app_bar.dart';
 import 'package:obtainium/components/settings/connected_settings_bar.dart';
@@ -132,7 +133,7 @@ class _SettingsSubpageState extends State<SettingsSubpage> {
 
     final effectiveActions = <Widget>[
       if (widget.onReset != null)
-        IconButton(
+        AppIconButton(
           icon: const Icon(Icons.restore_rounded),
           tooltip: tr('resetToDefault'),
           onPressed: widget.onReset,
@@ -199,7 +200,9 @@ class _SettingsSubpageState extends State<SettingsSubpage> {
                                     expressive: isM3E,
                                     side: BorderSide(
                                       color: isCurrent
-                                          ? colorScheme.secondary.withValues(alpha: 0.5)
+                                          ? colorScheme.secondary.withValues(
+                                              alpha: 0.5,
+                                            )
                                           : colorScheme.outlineVariant
                                                 .withValues(
                                                   alpha:
@@ -238,7 +241,8 @@ class _SettingsSubpageState extends State<SettingsSubpage> {
                                             sibling.icon,
                                             size: isCompact ? 16 : 18,
                                             color: isCurrent
-                                                ? colorScheme.onSecondaryContainer
+                                                ? colorScheme
+                                                      .onSecondaryContainer
                                                 : colorScheme.onSurfaceVariant,
                                           ),
                                           const SizedBox(width: 8),
@@ -247,8 +251,10 @@ class _SettingsSubpageState extends State<SettingsSubpage> {
                                             style: theme.textTheme.labelMedium
                                                 ?.copyWith(
                                                   color: isCurrent
-                                                      ? colorScheme.onSecondaryContainer
-                                                      : colorScheme.onSurfaceVariant,
+                                                      ? colorScheme
+                                                            .onSecondaryContainer
+                                                      : colorScheme
+                                                            .onSurfaceVariant,
                                                   fontWeight: isCurrent
                                                       ? FontWeight.w700
                                                       : FontWeight.w500,

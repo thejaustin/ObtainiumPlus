@@ -4,6 +4,7 @@ import 'package:obtainium/components/common/conditional_blur.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/services/known_issues_service.dart';
 import 'package:obtainium/utils/app_constants.dart';
@@ -188,7 +189,7 @@ class CriticalIssueDialog extends StatelessWidget {
             child: ScaleTouchWrapper(
               hapticOnPressDown: true,
               scaleDownFactor: 0.96,
-              child: FilledButton.icon(
+              child: AppFilledButton.icon(
                 icon: const Icon(Icons.system_update_outlined),
                 label: Text(tr('checkForUpdates')),
                 style: FilledButton.styleFrom(
@@ -207,7 +208,7 @@ class CriticalIssueDialog extends StatelessWidget {
                 child: ScaleTouchWrapper(
                   hapticOnPressDown: true,
                   scaleDownFactor: 0.94,
-                  child: OutlinedButton(
+                  child: AppOutlinedButton(
                     onPressed: () async {
                       await KnownIssuesService.dismissIssue(issue.id);
                       if (context.mounted) Navigator.of(context).pop();
@@ -222,7 +223,7 @@ class CriticalIssueDialog extends StatelessWidget {
                 child: ScaleTouchWrapper(
                   hapticOnPressDown: true,
                   scaleDownFactor: 0.94,
-                  child: OutlinedButton.icon(
+                  child: AppOutlinedButton.icon(
                     icon: const Icon(Icons.notifications_active_outlined),
                     label: Text(tr('followIssue')),
                     onPressed: () async {

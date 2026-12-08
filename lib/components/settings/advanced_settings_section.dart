@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/backup_password_dialog.dart';
 import 'package:obtainium/utils/backup_crypto.dart';
 import 'package:flutter/services.dart';
@@ -676,7 +677,7 @@ class _TokenConfigDialogContentState extends State<_TokenConfigDialogContent> {
               ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.94,
-                child: FilledButton.tonalIcon(
+                child: AppFilledButton.tonalIcon(
                   onPressed: () {
                     AppHaptics.selectionClick();
                     launchUrlString(
@@ -691,7 +692,7 @@ class _TokenConfigDialogContentState extends State<_TokenConfigDialogContent> {
               ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.94,
-                child: OutlinedButton.icon(
+                child: AppOutlinedButton.icon(
                   onPressed: () {
                     AppHaptics.selectionClick();
                     launchUrlString(
@@ -747,7 +748,7 @@ class _TokenConfigDialogContentState extends State<_TokenConfigDialogContent> {
                       child: ScaleTouchWrapper(
                         hapticOnPressDown: true,
                         scaleDownFactor: 0.94,
-                        child: OutlinedButton.icon(
+                        child: AppOutlinedButton.icon(
                           onPressed: _startOAuthFlow,
                           icon: const Icon(Icons.devices_rounded),
                           label: Text(tr('oauthConnect')),
@@ -851,7 +852,7 @@ class _TokenConfigDialogContentState extends State<_TokenConfigDialogContent> {
             suffixIcon: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
+                AppIconButton(
                   tooltip: tr('pasteFromClipboard'),
                   icon: const Icon(Icons.content_paste_rounded),
                   onPressed: () async {
@@ -869,7 +870,7 @@ class _TokenConfigDialogContentState extends State<_TokenConfigDialogContent> {
                   },
                 ),
                 if (_controller.text.isNotEmpty)
-                  IconButton(
+                  AppIconButton(
                     tooltip: tr('clear'),
                     icon: const Icon(Icons.clear_rounded),
                     onPressed: () {

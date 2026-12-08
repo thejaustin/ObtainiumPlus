@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/backup_password_dialog.dart';
 import 'package:obtainium/utils/backup_crypto.dart';
 import 'package:flutter/services.dart';
@@ -727,7 +728,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                         ScaleTouchWrapper(
                           hapticOnPressDown: !importInProgress,
                           scaleDownFactor: 0.94,
-                          child: FilledButton.icon(
+                          child: AppFilledButton.icon(
                             onPressed: importInProgress
                                 ? null
                                 : () => runObtainiumExport(pickOnly: true),
@@ -742,7 +743,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                           hapticOnPressDown:
                               !importInProgress && snapshot.data != null,
                           scaleDownFactor: 0.94,
-                          child: OutlinedButton.icon(
+                          child: AppOutlinedButton.icon(
                             onPressed: importInProgress || snapshot.data == null
                                 ? null
                                 : runObtainiumExport,
@@ -754,7 +755,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                           ScaleTouchWrapper(
                             hapticOnPressDown: !importInProgress,
                             scaleDownFactor: 0.94,
-                            child: OutlinedButton.icon(
+                            child: AppOutlinedButton.icon(
                               onPressed:
                                   importInProgress ||
                                       exportDirKey == kDownloadsExportDir
@@ -872,7 +873,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                     ScaleTouchWrapper(
                       hapticOnPressDown: !importInProgress,
                       scaleDownFactor: 0.94,
-                      child: FilledButton.icon(
+                      child: AppFilledButton.icon(
                         onPressed: importInProgress ? null : runObtainiumImport,
                         icon: const Icon(Icons.file_open_rounded, size: 18),
                         label: Text(tr('obtainiumImport')),
@@ -882,7 +883,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                       ScaleTouchWrapper(
                         hapticOnPressDown: !importInProgress,
                         scaleDownFactor: 0.94,
-                        child: OutlinedButton.icon(
+                        child: AppOutlinedButton.icon(
                           onPressed: importInProgress
                               ? null
                               : runDownloadsImport,
@@ -922,7 +923,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                       ScaleTouchWrapper(
                         hapticOnPressDown: !importInProgress,
                         scaleDownFactor: 0.94,
-                        child: OutlinedButton.icon(
+                        child: AppOutlinedButton.icon(
                           onPressed: importInProgress
                               ? null
                               : () async {
@@ -967,7 +968,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                       ScaleTouchWrapper(
                         hapticOnPressDown: !importInProgress,
                         scaleDownFactor: 0.94,
-                        child: OutlinedButton.icon(
+                        child: AppOutlinedButton.icon(
                           onPressed: importInProgress ? null : urlListImport,
                           icon: const Icon(Icons.list_alt_rounded, size: 18),
                           label: Text(tr('importFromURLList')),
@@ -976,7 +977,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                       ScaleTouchWrapper(
                         hapticOnPressDown: !importInProgress,
                         scaleDownFactor: 0.94,
-                        child: OutlinedButton.icon(
+                        child: AppOutlinedButton.icon(
                           onPressed: importInProgress ? null : runUrlImport,
                           icon: const Icon(Icons.upload_file_rounded, size: 18),
                           label: Text(tr('importFromURLsInFile')),
@@ -998,7 +999,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                         (source) => ScaleTouchWrapper(
                           hapticOnPressDown: !importInProgress,
                           scaleDownFactor: 0.94,
-                          child: OutlinedButton.icon(
+                          child: AppOutlinedButton.icon(
                             onPressed: importInProgress
                                 ? null
                                 : () => runMassSourceImport(source),
@@ -1017,11 +1018,13 @@ class _ImportExportPageState extends State<ImportExportPage> {
                   builder: (ctx) {
                     final plus = context.watch<PlusSettingsProvider>();
                     final settings = context.watch<SettingsProvider>();
-                    final hasNavBar = plus.plusEnableBottomNavBar &&
+                    final hasNavBar =
+                        plus.plusEnableBottomNavBar &&
                         !plus.plusTopUILayout &&
                         !settings.isTV;
                     return SizedBox(
-                      height: (hasNavBar ? 88.0 : 0.0) +
+                      height:
+                          (hasNavBar ? 88.0 : 0.0) +
                           MediaQuery.paddingOf(ctx).bottom +
                           24.0,
                     );
