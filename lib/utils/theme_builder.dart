@@ -927,7 +927,7 @@ class ThemeBuilder {
         shape: cornerRadius != null
             ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
             : const StadiumBorder(),
-      ),
+      ).copyWith(shape: _pressMorphShape(expressive, cornerRadius)),
     );
   }
 
@@ -948,7 +948,7 @@ class ThemeBuilder {
         shape: cornerRadius != null
             ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
             : const StadiumBorder(),
-      ),
+      ).copyWith(shape: _pressMorphShape(expressive, cornerRadius)),
     );
   }
 
@@ -969,7 +969,7 @@ class ThemeBuilder {
         shape: cornerRadius != null
             ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
             : const StadiumBorder(),
-      ),
+      ).copyWith(shape: _pressMorphShape(expressive, cornerRadius)),
     );
   }
 
@@ -990,7 +990,7 @@ class ThemeBuilder {
         shape: cornerRadius != null
             ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
             : const StadiumBorder(),
-      ),
+      ).copyWith(shape: _pressMorphShape(expressive, cornerRadius)),
     );
   }
 
@@ -1010,6 +1010,21 @@ class ThemeBuilder {
   }
 
   /// Squircle corners in expressive mode, plain rounded corners otherwise.
+  /// M3E buttons rest as a stadium and morph to a smaller corner while
+  /// pressed. Only applies to the default (no custom corner radius) shape;
+  /// ButtonStyleButton lerps the shape over its animationDuration.
+  static WidgetStateProperty<OutlinedBorder?>? _pressMorphShape(
+    bool expressive,
+    double? cornerRadius,
+  ) {
+    if (!expressive || cornerRadius != null) return null;
+    return WidgetStateProperty.resolveWith((states) {
+      return states.contains(WidgetState.pressed)
+          ? _shape(true, 12)
+          : const StadiumBorder();
+    });
+  }
+
   static OutlinedBorder _shape(
     bool expressive,
     double radius, [
