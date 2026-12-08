@@ -79,7 +79,9 @@ dependencies:
   shimmer: ^4.0.0
   introduction_screen: ^5.0.1
   sentry_flutter: ^10.7.0
-  flutter_secure_storage: ^11.2.0
+  # Stay on 10.x: 11 drops the Jetpack backend and the old ciphers without
+  # migrating them, so credentials saved by older builds would be lost.
+  flutter_secure_storage: ^10.3.4
   pointycastle: ^3.9.1
   flutter_js: ^0.8.7
   home_widget: ^0.10.0
