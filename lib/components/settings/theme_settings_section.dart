@@ -89,6 +89,7 @@ class ThemeSettingsSection extends StatelessWidget {
       ))
         _buildMatchSystemMaterialStyleToggle(context),
       if (_matches(tr('themeStyle'))) _buildThemeStyleDropdown(context),
+      if (_matches(tr('buttonStyle'))) _buildButtonStyleSelector(context),
       if (_matches(tr('colour')) || _matches(tr('selectColourShade')))
         _buildColorPicker(context),
     ];
@@ -562,6 +563,56 @@ class ThemeSettingsSection extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildButtonStyleSelector(BuildContext context) {
+    final plusSettings = context.watch<PlusSettingsProvider>();
+    final current = plusSettings.plusButtonStyleMode;
+    final available = plusSettings.plusEnableMaterialExpressive;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListTile(
+          leading: buildSettingsIconBadge(
+            context,
+            Icons.smart_button_rounded,
+            active: available,
+          ),
+          title: Text(
+            tr('buttonStyle'),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(
+            available
+                ? tr('buttonStyleDesc_${current.name}')
+                : tr('buttonStyleNeedsM3E'),
+          ),
+        ),
+        RadioGroup<ButtonStyleMode>(
+          groupValue: current,
+          onChanged: (ButtonStyleMode? next) {
+            if (!available || next == null || next == current) return;
+            AppHaptics.toggleOn();
+            plusSettings.plusButtonStyleMode = next;
+          },
+          child: Column(
+            children: [
+              for (final mode in ButtonStyleMode.values)
+                if (mode != ButtonStyleMode.expressiveWidgets)
+                  RadioListTile<ButtonStyleMode>(
+                    value: mode,
+                    enabled: available,
+                    title: Text(tr('buttonStyleName_${mode.name}')),
+                    subtitle: Text(tr('buttonStyleDesc_${mode.name}')),
+                  ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
     );
   }
 

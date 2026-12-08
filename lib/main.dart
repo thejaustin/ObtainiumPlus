@@ -816,9 +816,19 @@ class _ObtainiumState extends State<Obtainium> {
         .select<UpdateSettingsProvider, (int, bool)>(
           (u) => (u.updateInterval, u.useFGService),
         );
-    final (plusEnableMaterialExpressive, plusGlobalCornerRadius) = context
-        .select<PlusSettingsProvider, (bool, double)>(
-          (p) => (p.plusEnableMaterialExpressive, p.plusGlobalCornerRadius),
+    final (
+      plusEnableMaterialExpressive,
+      plusGlobalCornerRadius,
+      buttonStyleMode,
+      animateButtons,
+    ) = context
+        .select<PlusSettingsProvider, (bool, double, ButtonStyleMode, bool)>(
+          (p) => (
+            p.plusEnableMaterialExpressive,
+            p.plusGlobalCornerRadius,
+            p.plusButtonStyleMode,
+            p.plusEnableEnhancedAnimations,
+          ),
         );
     final (appShapes, customShapes) = context
         .select<PlusSettingsProvider, (AppShapes, bool)>(
@@ -965,6 +975,8 @@ class _ObtainiumState extends State<Obtainium> {
                   cornerRadius: plusGlobalCornerRadius,
                   matchSystemMaterialStyle: matchSystemStyle,
                   isTV: isTV,
+                  buttonStyleMode: buttonStyleMode,
+                  animateButtons: animateButtons,
                 )
               : buildUpstreamTheme(
                   scheme,

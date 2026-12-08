@@ -1,40 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:obtainium/models/settings_enums.dart';
 import 'package:obtainium/utils/theme_builder.dart';
 
-// M3E buttons rest as a stadium and morph to a smaller corner when pressed.
+// Press-morph button style: rest on the user's shape, tighten on press.
 void main() {
-  ThemeData build({required bool expressive, double? radius}) =>
-      ThemeBuilder.buildTheme(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useSystemFont: false,
-        plusEnableMaterialExpressive: expressive,
-        cornerRadius: radius,
-      );
+  ThemeData build({
+    bool expressive = true,
+    double? radius = 28, // the app always passes a radius (default 28)
+    ButtonStyleMode mode = ButtonStyleMode.pressMorph,
+  }) => ThemeBuilder.buildTheme(
+    colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+    useSystemFont: false,
+    plusEnableMaterialExpressive: expressive,
+    cornerRadius: radius,
+    buttonStyleMode: mode,
+  );
 
-  ShapeBorder? shape(ButtonStyle? s, Set<WidgetState> states) =>
-      s?.shape?.resolve(states);
+  ButtonStyle? Function(ThemeData)? pick(int i) => [
+    (ThemeData t) => t.filledButtonTheme.style,
+    (ThemeData t) => t.elevatedButtonTheme.style,
+    (ThemeData t) => t.textButtonTheme.style,
+    (ThemeData t) => t.outlinedButtonTheme.style,
+  ][i];
 
-  test('expressive default buttons morph from stadium on press', () {
-    final t = build(expressive: true);
-    for (final style in [
-      t.filledButtonTheme.style,
-      t.elevatedButtonTheme.style,
-      t.textButtonTheme.style,
-      t.outlinedButtonTheme.style,
+  RoundedSuperellipseBorder shape(ButtonStyle? s, Set<WidgetState> st) =>
+      s!.shape!.resolve(st) as RoundedSuperellipseBorder;
+
+  test(
+    'pressMorph tightens the corner on press, with the app default radius',
+    () {
+      final t = build();
+      for (var i = 0; i < 4; i++) {
+        final style = pick(i)!(t);
+        final rest = shape(style, {});
+        final pressed = shape(style, {WidgetState.pressed});
+        expect(rest.borderRadius, BorderRadius.circular(24));
+        expect(pressed.borderRadius, BorderRadius.circular(12));
+      }
+    },
+  );
+
+  test('morph animates: the midpoint lies between rest and pressed', () {
+    final style = build().filledButtonTheme.style;
+    final rest = shape(style, {});
+    final pressed = shape(style, {WidgetState.pressed});
+    final mid =
+        ShapeBorder.lerp(rest, pressed, 0.5)! as RoundedSuperellipseBorder;
+    final r = (mid.borderRadius as BorderRadius).topLeft.x;
+    expect(r, greaterThan(12));
+    expect(r, lessThan(24));
+  });
+
+  test('standard mode and non-M3E keep a fixed shape', () {
+    for (final t in [
+      build(mode: ButtonStyleMode.standard),
+      build(expressive: false),
     ]) {
-      expect(shape(style, {}), isA<StadiumBorder>());
-      expect(shape(style, {WidgetState.pressed}), isNot(isA<StadiumBorder>()));
+      final s = t.filledButtonTheme.style!;
+      expect(
+        s.shape!.resolve({WidgetState.pressed}),
+        s.shape!.resolve(<WidgetState>{}),
+      );
     }
   });
 
-  test('custom corner radius or non-expressive keeps a fixed shape', () {
-    for (final t in [
-      build(expressive: true, radius: 8),
-      build(expressive: false),
-    ]) {
-      final rest = shape(t.filledButtonTheme.style, {});
-      expect(shape(t.filledButtonTheme.style, {WidgetState.pressed}), rest);
-    }
+  test('animations off removes the morph duration', () {
+    final t = ThemeBuilder.buildTheme(
+      colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+      useSystemFont: false,
+      cornerRadius: 28,
+      buttonStyleMode: ButtonStyleMode.pressMorph,
+      animateButtons: false,
+    );
+    expect(t.filledButtonTheme.style!.animationDuration, Duration.zero);
   });
 }

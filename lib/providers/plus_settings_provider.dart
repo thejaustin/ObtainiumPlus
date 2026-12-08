@@ -544,6 +544,21 @@ class PlusSettingsProvider with ChangeNotifier {
       _getBool('plusEnablePopupSlider', defaultValue: false);
   set plusEnablePopupSlider(bool val) => _setBool('plusEnablePopupSlider', val);
 
+  /// Button look under the M3E theme (see [ButtonStyleMode]).
+  ButtonStyleMode get plusButtonStyleMode {
+    final str = _getString(
+      'plusButtonStyleMode',
+      defaultValue: ButtonStyleMode.pressMorph.name,
+    );
+    return ButtonStyleMode.values.firstWhere(
+      (e) => e.name == str,
+      orElse: () => ButtonStyleMode.pressMorph,
+    );
+  }
+
+  set plusButtonStyleMode(ButtonStyleMode val) =>
+      _setString('plusButtonStyleMode', val.name);
+
   /// Visual presentation style for app description and about info
   AppDescriptionStyle get plusAppDescriptionStyle {
     final str = _getString(

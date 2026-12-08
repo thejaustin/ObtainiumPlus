@@ -47,6 +47,12 @@ enum PrivilegedOp { uninstall, batteryWhitelist }
 
 enum SettingsLayoutMode { m3eCompactGrid, classicGrouped }
 
+/// How buttons look and behave under the M3E theme. Stored by name.
+/// [standard] keeps a fixed shape; [pressMorph] morphs the corner on press
+/// using Flutter's own buttons; [expressiveWidgets] uses the material_ui
+/// expressive button variants.
+enum ButtonStyleMode { standard, pressMorph, expressiveWidgets }
+
 enum ColourSchemeMode { standard, vibrant, expressive, materialYou }
 
 enum AppDescriptionStyle {
