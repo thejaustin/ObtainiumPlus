@@ -1,28 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart' as mui;
-import 'package:obtainium/models/settings_enums.dart';
-import 'package:obtainium/providers/plus_settings_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:obtainium/utils/material_ui_bridge.dart';
 
 // Buttons that follow the "Button style" setting. With "Expressive (Material UI
 // buttons)" selected they render the material_ui package's expressive variants;
 // otherwise they are Flutter's own buttons. Constructors mirror Flutter's, so a
 // call site only changes its class name. `style` stays Flutter's ButtonStyle and
 // is converted for the Material UI widgets.
-
-/// Whether the Material UI expressive buttons are active. Safe without a
-/// provider (tests, error screens): falls back to Flutter's buttons.
-bool useMaterialUiButtons(BuildContext context) {
-  try {
-    return context.select<PlusSettingsProvider, bool>(
-      (p) =>
-          p.plusEnableMaterialExpressive &&
-          p.plusButtonStyleMode == ButtonStyleMode.expressiveWidgets,
-    );
-  } on ProviderNotFoundException {
-    return false;
-  }
-}
 
 mui.IconAlignment? _muiAlign(IconAlignment? a) =>
     a == null ? null : mui.IconAlignment.values.byName(a.name);

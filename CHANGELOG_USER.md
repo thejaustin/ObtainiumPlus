@@ -2,6 +2,10 @@
 
 <!-- Add upcoming user-facing release notes here. When empty, CI automatically generates clean release notes from commit logs. -->
 
+### ✨ Features
+
+- **Button style** — choose Standard, press morph or Material UI buttons in Settings → Theme
+
 ---
 
 ## [1.7.5-p34] — 2026-11-26

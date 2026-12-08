@@ -569,7 +569,14 @@ class ThemeSettingsSection extends StatelessWidget {
   Widget _buildButtonStyleSelector(BuildContext context) {
     final plusSettings = context.watch<PlusSettingsProvider>();
     final current = plusSettings.plusButtonStyleMode;
-    final available = plusSettings.plusEnableMaterialExpressive;
+    final themeSettings = context.watch<ThemeSettingsProvider>();
+    // Only the M3E ThemeBuilder path carries this; plain Obtainium style and
+    // "Match system Material style" use stock themes.
+    final available =
+        plusSettings.plusEnableMaterialExpressive &&
+        themeSettings.themeStyle.isExpressive &&
+        !(themeSettings.useMaterialYou &&
+            themeSettings.matchSystemMaterialStyle);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

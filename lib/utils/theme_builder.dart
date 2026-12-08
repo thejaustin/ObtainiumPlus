@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:obtainium/models/settings_enums.dart';
 import 'package:obtainium/utils/app_constants.dart';
+import 'package:obtainium/utils/material_ui_bridge.dart';
 
 /// Utility class for building Material 3 themes with consistent styling
 class ThemeBuilder {
@@ -217,6 +218,11 @@ class ThemeBuilder {
         plusEnableMaterialExpressive,
         fontFamily: fontFamily,
       ),
+      extensions: [
+        if (plusEnableMaterialExpressive &&
+            buttonStyleMode == ButtonStyleMode.expressiveWidgets)
+          MaterialUiButtons(tvFocusOverlay: tvFocus.overlay(0.4)),
+      ],
       elevatedButtonTheme: _buildElevatedButtonTheme(
         cornerRadius,
         plusEnableMaterialExpressive,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart' as mui;
-import 'package:obtainium/components/common/app_buttons.dart';
 
 /// Some dependencies (animations 3.x, flex_color_picker, cupertino_ui) are
 /// built on the decoupled `material_ui` package and read *its* `Theme`, a
@@ -19,19 +18,44 @@ class MaterialUiThemeBridge extends StatelessWidget {
     return mui.Theme(
       data: materialUiThemeFrom(
         theme,
-        expressiveButtons: useMaterialUiButtons(context),
+        buttons: theme.extension<MaterialUiButtons>(),
       ),
       child: child,
     );
   }
 }
 
+/// Present on the app theme only while the Material UI button style is active
+/// (M3E on, "Match system Material style" off); [AppFilledButton] and friends
+/// and [MaterialUiThemeBridge] key off it, so no other theme path can leak.
+class MaterialUiButtons extends ThemeExtension<MaterialUiButtons> {
+  const MaterialUiButtons({this.tvFocusOverlay});
+
+  final WidgetStateProperty<Color?>? tvFocusOverlay;
+
+  @override
+  MaterialUiButtons copyWith({WidgetStateProperty<Color?>? tvFocusOverlay}) =>
+      MaterialUiButtons(tvFocusOverlay: tvFocusOverlay ?? this.tvFocusOverlay);
+
+  @override
+  MaterialUiButtons lerp(MaterialUiButtons? other, double t) =>
+      t < 0.5 ? this : (other ?? this);
+}
+
+/// Whether Material UI expressive buttons should be built under [context].
+bool useMaterialUiButtons(BuildContext context) =>
+    Theme.of(context).extension<MaterialUiButtons>() != null;
+
 const _expressive = mui.StyleVariant.material3Expressive;
 
 mui.ThemeData materialUiThemeFrom(
   ThemeData theme, {
-  bool expressiveButtons = false,
+  MaterialUiButtons? buttons,
 }) {
+  final expressiveButtons = buttons != null;
+  // Material UI buttons never see the Flutter button themes, so carry over
+  // only the TV focus overlay (not shape/text, which would undo the variant).
+  final tvStyle = mui.ButtonStyle(overlayColor: buttons?.tvFocusOverlay);
   final c = theme.colorScheme;
   return mui.ThemeData(
     useMaterial3: true,
@@ -85,16 +109,16 @@ mui.ThemeData materialUiThemeFrom(
       surfaceTint: c.surfaceTint,
     ),
     filledButtonTheme: expressiveButtons
-        ? const mui.FilledButtonThemeData(variant: _expressive)
+        ? mui.FilledButtonThemeData(variant: _expressive, style: tvStyle)
         : null,
     elevatedButtonTheme: expressiveButtons
-        ? const mui.ElevatedButtonThemeData(variant: _expressive)
+        ? mui.ElevatedButtonThemeData(variant: _expressive, style: tvStyle)
         : null,
     outlinedButtonTheme: expressiveButtons
-        ? const mui.OutlinedButtonThemeData(variant: _expressive)
+        ? mui.OutlinedButtonThemeData(variant: _expressive, style: tvStyle)
         : null,
     iconButtonTheme: expressiveButtons
-        ? const mui.IconButtonThemeData(variant: _expressive)
+        ? mui.IconButtonThemeData(variant: _expressive, style: tvStyle)
         : null,
     canvasColor: theme.canvasColor,
     scaffoldBackgroundColor: theme.scaffoldBackgroundColor,

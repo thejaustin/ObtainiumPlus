@@ -4,6 +4,9 @@ All notable changes to Obtainium+ are documented in this file.
 
 ## [Unreleased]
 
+### 🎨 Appearance
+- **Button Style**: A new Button style setting (Settings → Theme) lets you choose how buttons look in the Material Expressive style. Standard keeps a fixed shape, Expressive (press morph) tightens a button's corners while you press it, and Expressive (Material UI buttons) uses the Material UI package's expressive buttons with their own shapes and states. Press morph is the default and follows your corner radius and animation settings.
+
 ### 🌐 Languages
 - **Human Translations First**: Where nobody has translated a string yet, the app now shows English instead of an AI-written translation. If you'd rather see a translated string than English, turn on Machine translations in Settings, next to Language (applies after restarting the app). Human translations always take priority over machine ones, and translators are credited in `docs/TRANSLATION_CREDITS.md`.
 

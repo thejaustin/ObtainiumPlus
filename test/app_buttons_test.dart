@@ -3,18 +3,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as mui;
 import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/models/settings_enums.dart';
-import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/utils/material_ui_bridge.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:obtainium/utils/theme_builder.dart';
 
 void main() {
-  Future<Widget> app(ButtonStyleMode? mode) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final plus = PlusSettingsProvider();
-    await plus.initializeSettings(prefs);
-    if (mode != null) plus.plusButtonStyleMode = mode;
+  ThemeData theme(ButtonStyleMode mode, {bool matchSystem = false}) =>
+      ThemeBuilder.buildTheme(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        useSystemFont: false,
+        cornerRadius: 28,
+        buttonStyleMode: mode,
+        matchSystemMaterialStyle: matchSystem,
+        isTV: true,
+      );
+
+  Widget app(ThemeData t) {
     final body = Column(
       children: [
         AppFilledButton(onPressed: () {}, child: const Text('f')),
@@ -41,20 +44,23 @@ void main() {
         ),
       ],
     );
-    final app = MaterialApp(
+    return MaterialApp(
+      theme: t,
       builder: (_, child) => MaterialUiThemeBridge(child: child!),
       home: Scaffold(body: body),
     );
-    return mode == null
-        ? app
-        : ChangeNotifierProvider.value(value: plus, child: app);
   }
 
   testWidgets('uses Flutter buttons unless the Material UI mode is chosen', (
     tester,
   ) async {
-    for (final mode in [null, ButtonStyleMode.pressMorph]) {
-      await tester.pumpWidget(await app(mode));
+    for (final t in [
+      theme(ButtonStyleMode.standard),
+      theme(ButtonStyleMode.pressMorph),
+      // Match-system builds a stock theme: no leak from the saved mode.
+      theme(ButtonStyleMode.expressiveWidgets, matchSystem: true),
+    ]) {
+      await tester.pumpWidget(app(t));
       expect(find.byType(FilledButton), findsWidgets);
       expect(find.byType(mui.FilledButton), findsNothing);
     }
@@ -63,7 +69,7 @@ void main() {
   testWidgets('Material UI mode builds expressive Material UI buttons', (
     tester,
   ) async {
-    await tester.pumpWidget(await app(ButtonStyleMode.expressiveWidgets));
+    await tester.pumpWidget(app(theme(ButtonStyleMode.expressiveWidgets)));
     expect(tester.takeException(), isNull);
     expect(find.byType(mui.FilledButton), findsNWidgets(3));
     expect(find.byType(mui.ElevatedButton), findsOneWidget);
@@ -75,5 +81,28 @@ void main() {
       mui.FilledButtonTheme.variantOf(ctx),
       mui.StyleVariant.material3Expressive,
     );
+  });
+
+  testWidgets('switching modes while buttons are mounted does not throw', (
+    tester,
+  ) async {
+    for (final mode in [
+      ButtonStyleMode.standard,
+      ButtonStyleMode.expressiveWidgets,
+      ButtonStyleMode.pressMorph,
+      ButtonStyleMode.expressiveWidgets,
+      ButtonStyleMode.standard,
+    ]) {
+      await tester.pumpWidget(app(theme(mode)));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.takeException(), isNull, reason: '$mode');
+    }
+  });
+
+  testWidgets('TV focus overlay reaches Material UI buttons', (tester) async {
+    await tester.pumpWidget(app(theme(ButtonStyleMode.expressiveWidgets)));
+    final ctx = tester.element(find.byType(mui.FilledButton).first);
+    final style = mui.FilledButtonTheme.of(ctx).style;
+    expect(style?.overlayColor, isNotNull);
   });
 }
