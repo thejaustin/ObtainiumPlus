@@ -1,16 +1,20 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:obtainium/components/empty_state.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
-import 'package:obtainium/utils/haptic_utils.dart';
+import 'package:obtainium/components/empty_state.dart';
 import 'package:obtainium/providers/apps_provider.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/services/app_install_service.dart';
 import 'package:obtainium/services/play_store_mirror_service.dart';
 import 'package:obtainium/utils/card_metrics.dart';
-import 'package:provider/provider.dart';
+import 'package:obtainium/utils/haptic_utils.dart';
 import 'package:obtainium/utils/page_storage_utils.dart';
+import 'package:provider/provider.dart';
 
 class SystemUpdatesPage extends StatefulWidget {
   const SystemUpdatesPage({super.key});
@@ -21,15 +25,61 @@ class SystemUpdatesPage extends StatefulWidget {
 
 class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
   bool _isScanning = false;
+  bool _hasScanned = false;
+  bool _scanCancelled = false;
+  int _scanGeneration = 0;
   List<ExternalAppUpdate> _updates = [];
   int _scanCurrent = 0;
   int _scanTotal = 0;
+  final Map<String, Uint8List> _icons = {};
+  final Map<String, String> _labels = {};
+
+  void _cancelScan() {
+    if (!_isScanning) return;
+    AppHaptics.selectionClick();
+    setState(() {
+      _scanCancelled = true;
+      _isScanning = false;
+    });
+  }
+
+  Future<void> _loadIconsForPackages(List<String> packages) async {
+    final missing = packages
+        .where((pkg) => !_icons.containsKey(pkg) && !_labels.containsKey(pkg))
+        .toList();
+    if (missing.isEmpty) return;
+    try {
+      final info = await AppInstallService.getLabelsAndIcons(
+        missing,
+        sizePx: 96,
+      ).timeout(const Duration(seconds: 10));
+      if (!mounted) return;
+      var updated = false;
+      info.forEach((pkg, data) {
+        if (data.icon != null) {
+          _icons[pkg] = data.icon!;
+          updated = true;
+        }
+        if (data.label != null) {
+          _labels[pkg] = data.label!;
+          updated = true;
+        }
+      });
+      if (updated) {
+        setState(() {});
+      }
+    } catch (_) {
+      // Fall back to letter avatars if native icon loading is unavailable.
+    }
+  }
 
   Future<void> _startScan() async {
     if (_isScanning) return;
+    final gen = ++_scanGeneration;
 
     setState(() {
       _isScanning = true;
+      _scanCancelled = false;
       _updates = [];
       _scanCurrent = 0;
       _scanTotal = 0;
@@ -39,24 +89,48 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
       final appsProvider = context.read<AppsProvider>();
       final results = await PlayStoreMirrorService.scanForUpdates(
         trackedApps: appsProvider.apps,
+        isCancelled: () => !mounted || _scanCancelled || gen != _scanGeneration,
         onProgress: (current, total) {
-          if (mounted) {
+          if (mounted && gen == _scanGeneration && !_scanCancelled) {
             setState(() {
               _scanCurrent = current;
               _scanTotal = total;
             });
           }
         },
+        onUpdateFound: (update) {
+          if (mounted && gen == _scanGeneration && !_scanCancelled) {
+            setState(() {
+              if (!_updates.any((u) => u.appId == update.appId)) {
+                _updates = [..._updates, update]
+                  ..sort(
+                    (a, b) =>
+                        a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+                  );
+              }
+            });
+            unawaited(_loadIconsForPackages([update.appId]));
+          }
+        },
       );
 
-      if (mounted) {
+      if (mounted && gen == _scanGeneration) {
+        final wasCancelled = _scanCancelled;
         setState(() {
-          _updates = results;
+          if (!wasCancelled) {
+            _updates = results;
+            _hasScanned = true;
+          }
           _isScanning = false;
         });
+        if (!wasCancelled && results.isNotEmpty) {
+          unawaited(
+            _loadIconsForPackages(results.map((u) => u.appId).toList()),
+          );
+        }
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && gen == _scanGeneration) {
         setState(() => _isScanning = false);
         ScaffoldMessenger.of(
           context,
@@ -66,12 +140,19 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
   }
 
   @override
+  void dispose() {
+    _scanCancelled = true;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final plusSettings = context.watch<PlusSettingsProvider>();
     final animsEnabled = plusSettings.plusEnableEnhancedAnimations;
-    final stateKey = _isScanning
-        ? 'scanning'
-        : (_updates.isEmpty ? 'empty' : 'results');
+    final showResultsList = _updates.isNotEmpty;
+    final stateKey = showResultsList
+        ? 'results'
+        : (_isScanning ? 'scanning' : (_hasScanned ? 'upToDate' : 'empty'));
 
     final screenWidth = MediaQuery.sizeOf(context).width;
     final double adaptiveMargin = screenWidth > 1040
@@ -79,7 +160,7 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
         : 16.0;
 
     Widget body;
-    if (!_isScanning && _updates.isEmpty) {
+    if (!showResultsList && !_isScanning && !_hasScanned) {
       body = EmptyStateWidget(
         key: const ValueKey('empty'),
         icon: Icons.system_update_alt_rounded,
@@ -91,7 +172,21 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
           _startScan();
         },
       );
-    } else if (_isScanning) {
+    } else if (!showResultsList && !_isScanning && _hasScanned) {
+      body = EmptyStateWidget(
+        key: const ValueKey('upToDate'),
+        icon: Icons.check_circle_outline_rounded,
+        title: tr('upToDate'),
+        subtitle: _scanTotal > 0
+            ? '${tr('scanningXApps', args: [_scanTotal.toString()]).replaceAll('…', '')} — ${tr('upToDate')}'
+            : tr('plusSystemUpdateScannerDescription'),
+        actionLabel: tr('refresh'),
+        onActionPressed: () {
+          AppHaptics.selectionClick();
+          _startScan();
+        },
+      );
+    } else if (!showResultsList && _isScanning) {
       body = Center(
         key: const ValueKey('scanning'),
         child: Column(
@@ -116,36 +211,81 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
                 value: _scanTotal > 0 ? _scanCurrent / _scanTotal : null,
               ),
             ),
+            TextButton.icon(
+              onPressed: _cancelScan,
+              icon: const Icon(Icons.close),
+              label: Text(tr('cancel')),
+            ),
           ],
         ),
       );
     } else {
       body = Scaffold(
         key: const ValueKey('results'),
-        body: ListView.builder(
-          physics: plusSettings.scrollPhysics,
-          padding: EdgeInsets.fromLTRB(
-            adaptiveMargin,
-            8,
-            adaptiveMargin,
-            MediaQuery.paddingOf(context).bottom + 88,
-          ),
-          itemCount: _updates.length,
-          itemBuilder: (context, index) {
-            final update = _updates[index];
-            return _buildUpdateCard(update);
-          },
+        body: Column(
+          children: [
+            if (_isScanning)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  adaptiveMargin,
+                  8,
+                  adaptiveMargin,
+                  4,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${tr('scanningXApps', args: [_scanTotal.toString()])} ($_scanCurrent/$_scanTotal)',
+                            style: Theme.of(context).textTheme.bodySmall,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _cancelScan,
+                          child: Text(tr('cancel')),
+                        ),
+                      ],
+                    ),
+                    ExpressiveProgressIndicator(
+                      value: _scanTotal > 0 ? _scanCurrent / _scanTotal : null,
+                    ),
+                  ],
+                ),
+              ),
+            Expanded(
+              child: ListView.builder(
+                physics: plusSettings.scrollPhysics,
+                padding: EdgeInsets.fromLTRB(
+                  adaptiveMargin,
+                  8,
+                  adaptiveMargin,
+                  MediaQuery.paddingOf(context).bottom + 88,
+                ),
+                itemCount: _updates.length,
+                itemBuilder: (context, index) {
+                  final update = _updates[index];
+                  return _buildUpdateCard(update);
+                },
+              ),
+            ),
+          ],
         ),
         floatingActionButton: ScaleTouchWrapper(
           hapticOnPressDown: true,
           scaleDownFactor: 0.95,
           child: FloatingActionButton(
-            onPressed: () {
-              AppHaptics.selectionClick();
-              _startScan();
-            },
-            tooltip: tr('refresh'),
-            child: const Icon(Icons.refresh),
+            onPressed: _isScanning
+                ? _cancelScan
+                : () {
+                    AppHaptics.selectionClick();
+                    _startScan();
+                  },
+            tooltip: _isScanning ? tr('cancel') : tr('refresh'),
+            child: Icon(_isScanning ? Icons.close : Icons.refresh),
           ),
         ),
       );
@@ -168,6 +308,8 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
         ? plusSettings.plusSettingsCornerRadius
         : plusSettings.plusGlobalCornerRadius;
     final cardRadius = CardMetrics.card(baseRadius);
+    final displayName = _labels[update.appId] ?? update.name;
+    final iconBytes = _icons[update.appId];
 
     return Card(
       elevation: 0,
@@ -191,23 +333,34 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
           reverseCurve: Easing.emphasizedAccelerate,
           duration: const Duration(milliseconds: 280),
         ),
-        leading: CircleAvatar(
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
-          child: Text(
-            update.name.isNotEmpty ? update.name[0].toUpperCase() : '?',
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
+        leading: iconBytes != null
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.memory(
+                  iconBytes,
+                  width: 40,
+                  height: 40,
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                ),
+              )
+            : CircleAvatar(
+                backgroundColor: cs.primaryContainer,
+                foregroundColor: cs.onPrimaryContainer,
+                child: Text(
+                  displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
         title: Text(
-          update.name,
+          displayName,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(
           '${update.currentVersion} → ${update.latestVersion}',
           style: TextStyle(
             fontSize: 12,
-            color: Theme.of(context).colorScheme.primary,
+            color: cs.primary,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -217,7 +370,20 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
               return Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (update.changeLog != null &&
+                        update.changeLog!.isNotEmpty) ...[
+                      Text(
+                        update.changeLog!,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     // Source selector
                     Row(
                       children: [
@@ -225,7 +391,7 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
                         const SizedBox(width: 8),
                         Text(
                           tr('preferredUpdateSource'),
-                          style: Theme.of(context).textTheme.labelLarge,
+                          style: theme.textTheme.labelLarge,
                         ),
                         const Spacer(),
                         DropdownMenu<String>(
@@ -284,10 +450,7 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
                           label: tr('updateViaPlayStore'),
                           onPressed: () => PlayStoreMirrorService.openInSource(
                             appId: update.appId,
-                            source:
-                                settings.preferredUpdateSource == 'play_store'
-                                ? 'play_store'
-                                : 'play_store',
+                            source: 'play_store',
                           ),
                         ),
                         _buildActionButton(
@@ -331,7 +494,7 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
                               ),
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(tr('appAlreadyAdded'))),
+                              SnackBar(content: Text(tr('appAdded'))),
                             );
                           }
                         },
