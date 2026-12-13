@@ -777,6 +777,32 @@ class AppFileService {
     return clearedCount;
   }
 
+  /// Resolves the expected SHA-256 digest for an asset from [additionalSettings].
+  ///
+  /// Only matches exact URLs ([downloadUrl] or pre-prefetch [originalUrl]) in
+  /// `assetSha256s` — never bare filenames like `app-release.apk`, which can
+  /// collide with stale hashes saved from earlier releases. Falls back to an
+  /// explicit `expectedSha256` override when set.
+  static String? resolveExpectedSha256(
+    Map<String, dynamic> additionalSettings, {
+    required String downloadUrl,
+    String? originalUrl,
+  }) {
+    final dynamic rawShaMap = additionalSettings['assetSha256s'];
+    final Map<dynamic, dynamic>? shaMap = rawShaMap is Map ? rawShaMap : null;
+    String? candidate = shaMap?[downloadUrl]?.toString();
+    if ((candidate == null || candidate.trim().isEmpty) &&
+        originalUrl != null &&
+        originalUrl != downloadUrl) {
+      candidate = shaMap?[originalUrl]?.toString();
+    }
+    if (candidate == null || candidate.trim().isEmpty) {
+      candidate = additionalSettings['expectedSha256']?.toString();
+    }
+    final trimmed = candidate?.trim();
+    return (trimmed != null && trimmed.isNotEmpty) ? trimmed : null;
+  }
+
   /// Computes the SHA-256 hash of a file as a lowercase hexadecimal string.
   static Future<String> computeFileSha256(File file) async {
     final stream = file.openRead();
@@ -785,8 +811,14 @@ class AppFileService {
   }
 
   /// Verifies that [file] matches the [expectedSha256] digest.
+  /// Deletes [file] (and any `.part` companion) on mismatch when
+  /// [deleteOnMismatch] is true so corrupted downloads aren't reused from cache.
   /// Throws [ObtainiumError] if the hash does not match.
-  static Future<void> verifyFileSha256(File file, String expectedSha256) async {
+  static Future<void> verifyFileSha256(
+    File file,
+    String expectedSha256, {
+    bool deleteOnMismatch = true,
+  }) async {
     final cleanExpected = expectedSha256
         .toLowerCase()
         .replaceAll('sha256:', '')
@@ -797,10 +829,42 @@ class AppFileService {
       talker.error(
         'SHA-256 mismatch for ${file.path}: expected $cleanExpected, got $actual',
       );
+      if (deleteOnMismatch) {
+        deleteFile(file);
+        deleteFile(File('${file.path}.part'));
+      }
       throw ObtainiumError(
         'Integrity check failed: SHA-256 digest mismatch. The downloaded file may be incomplete or corrupted.',
       );
     }
     talker.info('SHA-256 verified successfully for ${file.path}: $actual');
+  }
+
+  /// Verifies [downloadedFile] against [expectedSha256]. When [usedExisting] is
+  /// true and verification fails (e.g. a corrupted or stale cached file),
+  /// [verifyFileSha256] deletes the bad file and [redownloadFresh] is called
+  /// once to fetch a clean copy before re-verifying.
+  static Future<File> verifyDownloadedFileSha256({
+    required File downloadedFile,
+    required String? expectedSha256,
+    required bool usedExisting,
+    required Future<File> Function() redownloadFresh,
+    LogsProvider? logs,
+  }) async {
+    if (expectedSha256 == null || expectedSha256.trim().isEmpty) {
+      return downloadedFile;
+    }
+    try {
+      await verifyFileSha256(downloadedFile, expectedSha256);
+      return downloadedFile;
+    } on ObtainiumError {
+      if (!usedExisting) rethrow;
+      logs?.add(
+        'Cached file failed SHA-256 verification; re-downloading fresh copy.',
+      );
+      final freshFile = await redownloadFresh();
+      await verifyFileSha256(freshFile, expectedSha256);
+      return freshFile;
+    }
   }
 }

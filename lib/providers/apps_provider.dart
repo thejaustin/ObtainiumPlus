@@ -1282,71 +1282,92 @@ class AppsProvider with ChangeNotifier {
         downloadUrl,
         forAPKDownload: true,
       );
-      var downloadedFile = await AppFileService.downloadFileWithRetry(
-        downloadUrl,
-        fileNameNoExt,
-        source.urlsAlwaysHaveExtension,
-        headers: headers,
-        (
-          double? progress, [
-          int? received,
-          int? total,
-          double? speedBytesPerSec,
-        ]) {
-          int? prog =
-              (progress == null || progress.isNaN || progress.isInfinite)
-              ? null
-              : progress.ceil();
-          if (apps[app.id] != null) {
-            if (received != null)
-              apps[app.id]!.downloadReceivedBytes = received;
-            if (total != null) apps[app.id]!.downloadTotalBytes = total;
-            apps[app.id]!.downloadSpeedBytesPerSec = speedBytesPerSec;
-            apps[app.id]!.downloadProgress = progress;
-            // notifyListeners() removed here to prevent massive UI rebuilds
+      void onDownloadProgress(
+        double? progress, [
+        int? received,
+        int? total,
+        double? speedBytesPerSec,
+      ]) {
+        int? prog =
+            (progress == null || progress.isNaN || progress.isInfinite)
+            ? null
+            : progress.ceil();
+        if (apps[app.id] != null) {
+          if (received != null) {
+            apps[app.id]!.downloadReceivedBytes = received;
           }
-          notif = DownloadNotification(
-            app.finalName,
-            prog ?? 100,
-            appId: app.id,
-            receivedBytes: received,
-            totalBytes: total,
-            speedBytesPerSec: speedBytesPerSec,
+          if (total != null) apps[app.id]!.downloadTotalBytes = total;
+          apps[app.id]!.downloadSpeedBytesPerSec = speedBytesPerSec;
+          apps[app.id]!.downloadProgress = progress;
+          // notifyListeners() removed here to prevent massive UI rebuilds
+        }
+        notif = DownloadNotification(
+          app.finalName,
+          prog ?? 100,
+          appId: app.id,
+          receivedBytes: received,
+          totalBytes: total,
+          speedBytesPerSec: speedBytesPerSec,
+        );
+        final now = DateTime.now();
+        final shouldNotify =
+            prog != null &&
+            prevProg != prog &&
+            (prevProg == null ||
+                prog == 100 ||
+                ((prog - prevProg!).abs() >= 2 &&
+                    (lastNotificationTime == null ||
+                        now.difference(lastNotificationTime!).inMilliseconds >=
+                            300)));
+        if (shouldNotify) {
+          notificationsProvider?.notify(notif);
+          prevProg = prog;
+          lastNotificationTime = now;
+        }
+      }
+
+      Future<File> runDownload({required bool reuseExisting}) =>
+          AppFileService.downloadFileWithRetry(
+            downloadUrl,
+            fileNameNoExt,
+            source.urlsAlwaysHaveExtension,
+            onDownloadProgress,
+            apkDir.path,
+            useExisting: reuseExisting,
+            headers: headers,
+            allowInsecure:
+                app.additionalSettings['allowInsecure'] == true ||
+                source.allowInsecureRedirects,
+            logs: logs,
+            isCancelled: () =>
+                _downloadCancellations[app.id]?.isCancelled ?? false,
+            useSmartRetries: settingsProvider.plusEnableSmartRetries,
           );
-          final now = DateTime.now();
-          final shouldNotify =
-              prog != null &&
-              prevProg != prog &&
-              (prevProg == null ||
-                  prog == 100 ||
-                  ((prog - prevProg!).abs() >= 2 &&
-                      (lastNotificationTime == null ||
-                          now
-                                  .difference(lastNotificationTime!)
-                                  .inMilliseconds >=
-                              300)));
-          if (shouldNotify) {
-            notificationsProvider?.notify(notif);
-            prevProg = prog;
-            lastNotificationTime = now;
-          }
+
+      var downloadedFile = await runDownload(reuseExisting: useExisting);
+
+      // Verify SHA-256 digest if available; if a cached/resumed file fails,
+      // delete it and re-download fresh once before failing.
+      final expectedSha = AppFileService.resolveExpectedSha256(
+        app.additionalSettings,
+        downloadUrl: downloadUrl,
+        originalUrl: app.apkUrls[app.preferredApkIndex].value,
+      );
+      downloadedFile = await AppFileService.verifyDownloadedFileSha256(
+        downloadedFile: downloadedFile,
+        expectedSha256: expectedSha,
+        usedExisting: useExisting,
+        redownloadFresh: () {
+          prevProg = null;
+          lastNotificationTime = null;
+          return runDownload(reuseExisting: false);
         },
-        apkDir.path,
-        useExisting: useExisting,
-        allowInsecure: app.additionalSettings['allowInsecure'] == true,
         logs: logs,
-        isCancelled: () => _downloadCancellations[app.id]?.isCancelled ?? false,
       );
 
-      // Verify SHA-256 digest if available
-      final dynamic rawShaMap = app.additionalSettings['assetSha256s'];
-      final Map<dynamic, dynamic>? shaMap = rawShaMap is Map ? rawShaMap : null;
-      final expectedSha =
-          shaMap?[downloadUrl]?.toString() ??
-          shaMap?[app.apkUrls[app.preferredApkIndex].key]?.toString() ??
-          app.additionalSettings['expectedSha256']?.toString();
-      if (expectedSha != null && expectedSha.trim().isNotEmpty) {
-        await AppFileService.verifyFileSha256(downloadedFile, expectedSha);
+      if (!downloadedFile.existsSync() || downloadedFile.lengthSync() == 0) {
+        AppFileService.deleteFile(downloadedFile);
+        throw ObtainiumError('Downloaded file is missing or empty');
       }
 
       // Set to 90 for remaining steps, will make null in 'finally'

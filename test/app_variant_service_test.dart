@@ -1,3 +1,5 @@
+import 'package:android_package_manager/android_package_manager.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:obtainium/services/app_variant_service.dart';
 import 'package:obtainium/utils/app_constants.dart';
@@ -88,5 +90,62 @@ void main() {
       expect(v, contains('org.example.app.fdroid.debug'));
       expect(v, isNot(contains('org.example.app.fdroid')));
     });
+  });
+
+  group('native batched package queries', () {
+    const channel = MethodChannel('dev.thejaustin.obtainiumplus/native');
+
+    testWidgets(
+      'isInstalledExactly and findInstalledVariants use getInstalledPackageInfos',
+      (tester) async {
+        final queriedBatches = <List<String>>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          (call) async {
+            if (call.method == 'getInstalledPackageInfos') {
+              final args = (call.arguments as Map)['packages'] as List;
+              final pkgs = args.cast<String>();
+              queriedBatches.add(pkgs);
+              return {
+                for (final pkg in pkgs)
+                  if (pkg == 'com.buge.files' || pkg == 'com.buge.files.debug')
+                    pkg: {
+                      'label': pkg == 'com.buge.files'
+                          ? 'Buge Files'
+                          : 'Buge Files Debug',
+                      'versionName': '2.60.86',
+                    },
+              };
+            }
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            channel,
+            null,
+          ),
+        );
+
+        final pm = AndroidPackageManager();
+        expect(
+          await AppVariantService.isInstalledExactly(pm, 'com.buge.files'),
+          isTrue,
+        );
+        expect(
+          await AppVariantService.isInstalledExactly(pm, 'com.buge.other'),
+          isFalse,
+        );
+
+        final variants = await AppVariantService.findInstalledVariants(
+          pm,
+          'com.buge.files',
+        );
+        expect(variants.map((v) => v.packageName), ['com.buge.files.debug']);
+        expect(variants.first.label, 'Buge Files Debug');
+        expect(variants.first.versionName, '2.60.86');
+        expect(queriedBatches.length, 3);
+      },
+    );
   });
 }

@@ -852,6 +852,31 @@ class MainActivity : FlutterActivity() {
                             }
                         }.start()
                     }
+                    "getInstalledPackageInfos" -> {
+                        val packages = call.argument<List<String>>("packages") ?: emptyList()
+                        val out = HashMap<String, Map<String, Any?>>()
+                        for (pkg in packages) {
+                            try {
+                                val pInfo = packageManager.getPackageInfo(pkg, 0)
+                                val label = try {
+                                    pInfo.applicationInfo?.let {
+                                        packageManager.getApplicationLabel(it).toString()
+                                    }
+                                } catch (_: Exception) {
+                                    null
+                                }
+                                out[pkg] = mapOf(
+                                    "label" to (if (label.isNullOrEmpty()) pkg else label),
+                                    "versionName" to pInfo.versionName,
+                                )
+                            } catch (_: PackageManager.NameNotFoundException) {
+                                // Expected for absent variant candidates.
+                            } catch (_: Exception) {
+                                // Ignore inaccessible packages.
+                            }
+                        }
+                        result.success(out)
+                    }
                     "getInstallerPackageName" -> {
                         val target = call.argument<String>("packageName")
                         if (target.isNullOrEmpty()) {

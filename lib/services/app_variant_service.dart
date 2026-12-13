@@ -145,12 +145,53 @@ class AppVariantService {
     return hasContext ? VariantAction.ask : VariantAction.hold;
   }
 
+  static const _nativeChannel = MethodChannel(
+    'dev.thejaustin.obtainiumplus/native',
+  );
+
+  /// Queries [packages] in a single native call that catches
+  /// `NameNotFoundException` on the Android side (avoiding uncaught
+  /// `DartMessenger` stack traces for absent variant suffixes). Returns `null`
+  /// when the native channel is unavailable (e.g. headless background isolates
+  /// or unit tests), signalling callers to fall back to [AndroidPackageManager].
+  static Future<Map<String, ({String label, String? versionName})>?>
+  _queryInstalledPackagesNative(Iterable<String> packages) async {
+    final pkgList = packages.toList(growable: false);
+    if (pkgList.isEmpty) return const {};
+    try {
+      final raw = await _nativeChannel
+          .invokeMapMethod<String, dynamic>('getInstalledPackageInfos', {
+            'packages': pkgList,
+          })
+          .timeout(const Duration(seconds: 5));
+      if (raw == null) return const {};
+      final result = <String, ({String label, String? versionName})>{};
+      for (final entry in raw.entries) {
+        final info = entry.value;
+        if (info is Map) {
+          final label = info['label']?.toString();
+          result[entry.key] = (
+            label: (label == null || label.isEmpty) ? entry.key : label,
+            versionName: info['versionName']?.toString(),
+          );
+        }
+      }
+      return result;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Exact lookups only: the general installed-info helpers fall back to
   /// aliases, which would report the other build as this one.
   static Future<bool> isInstalledExactly(
     AndroidPackageManager pm,
     String packageName,
   ) async {
+    final native = await _queryInstalledPackagesNative([packageName]);
+    if (native != null) {
+      return native.containsKey(packageName);
+    }
     try {
       return (await pm
               .getPackageInfo(
@@ -168,8 +209,24 @@ class AppVariantService {
     AndroidPackageManager pm,
     String packageName,
   ) async {
+    final candidates = candidateVariants(packageName);
+    if (candidates.isEmpty) return const [];
+
+    final native = await _queryInstalledPackagesNative(candidates);
+    if (native != null) {
+      return [
+        for (final candidate in candidates)
+          if (native.containsKey(candidate))
+            InstalledVariant(
+              packageName: candidate,
+              label: native[candidate]!.label,
+              versionName: native[candidate]!.versionName,
+            ),
+      ];
+    }
+
     final found = <InstalledVariant>[];
-    for (final candidate in candidateVariants(packageName)) {
+    for (final candidate in candidates) {
       PackageInfo? info;
       try {
         info = await pm
@@ -210,11 +267,10 @@ class AppVariantService {
       ...candidateVariants(packageName, url: url, name: name, apkUrls: apkUrls),
     };
     final found = <InstalledVariant>[];
-    const channel = MethodChannel('dev.thejaustin.obtainiumplus/native');
 
     // 1. Query parallel profiles & dual messenger apps (native LauncherApps & UserManager)
     try {
-      final List? profileApps = await channel.invokeListMethod(
+      final List? profileApps = await _nativeChannel.invokeListMethod(
         'getInstalledProfilesAndApps',
         {'packageName': packageName.contains('.') ? packageName : null},
       );
@@ -225,7 +281,7 @@ class AppVariantService {
             if (pkg != null && targets.contains(pkg)) {
               String? installer;
               try {
-                installer = await channel.invokeMethod<String>(
+                installer = await _nativeChannel.invokeMethod<String>(
                   'getInstallerPackageName',
                   {'packageName': pkg},
                 );
@@ -248,10 +304,38 @@ class AppVariantService {
     } catch (_) {}
 
     // 2. Direct package manager lookups for any remaining targets not covered
-    for (final candidate in targets) {
-      if (found.any((v) => v.packageName == candidate && v.userId == 0)) {
-        continue;
+    final remaining = [
+      for (final candidate in targets)
+        if (!found.any((v) => v.packageName == candidate && v.userId == 0))
+          candidate,
+    ];
+    final nativeInfos = await _queryInstalledPackagesNative(remaining);
+    if (nativeInfos != null) {
+      for (final candidate in remaining) {
+        final info = nativeInfos[candidate];
+        if (info == null) continue;
+        String? installer;
+        try {
+          installer = await _nativeChannel.invokeMethod<String>(
+            'getInstallerPackageName',
+            {'packageName': candidate},
+          );
+        } catch (_) {}
+        found.add(
+          InstalledVariant(
+            packageName: candidate,
+            label: info.label,
+            versionName: info.versionName,
+            userId: 0,
+            profileLabel: 'Main Profile',
+            installerPackage: installer,
+          ),
+        );
       }
+      return found;
+    }
+
+    for (final candidate in remaining) {
       PackageInfo? info;
       try {
         info = await pm
@@ -268,7 +352,7 @@ class AppVariantService {
       } catch (_) {}
       String? installer;
       try {
-        installer = await channel.invokeMethod<String>(
+        installer = await _nativeChannel.invokeMethod<String>(
           'getInstallerPackageName',
           {'packageName': candidate},
         );

@@ -825,6 +825,20 @@ class GitHub extends AppSource {
   String? changeLogPageFromStandardUrl(String standardUrl) =>
       '$standardUrl/releases';
 
+  static final RegExp _sha256DigestRegex = RegExp(
+    r'^(?:sha256:)?([a-fA-F0-9]{64})$',
+  );
+
+  /// Extracts a normalized lowercase 64-char SHA-256 hex digest from a GitHub
+  /// release asset `digest` field (e.g. `"sha256:abcd..."`), or null if absent
+  /// or not a SHA-256 digest.
+  @visibleForTesting
+  static String? parseAssetSha256(dynamic rawDigest) {
+    if (rawDigest is! String) return null;
+    final match = _sha256DigestRegex.firstMatch(rawDigest.trim());
+    return match?.group(1)?.toLowerCase();
+  }
+
   List<dynamic> _findReleaseAssetUrls(
     dynamic release,
     bool includeZips,
@@ -1100,6 +1114,28 @@ class GitHub extends AppSource {
           ),
         );
       }
+      final Map<String, String> assetSha256s = {};
+      for (final asset in allAssetsWithUrls) {
+        final hash = parseAssetSha256(asset['digest']);
+        if (hash == null) continue;
+        final finalUrl = (asset['final_url'] as MapEntry<String, String>).value;
+        if (finalUrl.isNotEmpty) {
+          assetSha256s[finalUrl] = hash;
+        }
+        final browserUrlRaw = asset['browser_download_url'];
+        if (browserUrlRaw is String && browserUrlRaw.isNotEmpty) {
+          final browserUrl = undoGHProxyMod(
+            browserUrlRaw,
+            sourceConfigSettingValues,
+          );
+          if (browserUrl.isNotEmpty) {
+            assetSha256s[browserUrl] = hash;
+          }
+        }
+      }
+      if (assetSha256s.isNotEmpty) {
+        targetRelease['assetSha256s'] = assetSha256s;
+      }
       targetRelease['allAssetUrls'] = allAssetUrls;
       targetRelease['newerReleasesFilteredOut'] = userFilteredOut;
       return targetRelease;
@@ -1286,6 +1322,11 @@ class GitHub extends AppSource {
         throw NoVersionError();
       }
       final changeLog = (targetRelease['body'] ?? '').toString();
+      final rawAssetSha256s = targetRelease['assetSha256s'];
+      final Map<String, String>? assetSha256s =
+          rawAssetSha256s is Map<String, String> && rawAssetSha256s.isNotEmpty
+          ? rawAssetSha256s
+          : null;
       return APKDetails(
         version,
         targetRelease['apkUrls'] as List<MapEntry<String, String>>,
@@ -1295,6 +1336,7 @@ class GitHub extends AppSource {
         releaseUrl: targetRelease['html_url'] as String?,
         allAssetUrls:
             targetRelease['allAssetUrls'] as List<MapEntry<String, String>>,
+        assetSha256s: assetSha256s,
         isArchived: isArchived,
         newerReleasesFilteredOut:
             targetRelease['newerReleasesFilteredOut'] as int?,
@@ -1476,7 +1518,6 @@ class GitHub extends AppSource {
         if (shaMatch != null) {
           final hash = shaMatch.group(1)!.toLowerCase();
           assetSha256s[downloadUrl] = hash;
-          assetSha256s[fileName] = hash;
         }
 
         final lower = fileName.toLowerCase();
@@ -1505,8 +1546,9 @@ class GitHub extends AppSource {
           getAppNames(standardUrl),
           releaseDate: releaseDate,
           changeLog: body.isEmpty ? null : body,
+          releaseUrl: 'https://github.com/$owner/$repo/releases/tag/$tag',
           allAssetUrls: allAssetUrls,
-          assetSha256s: assetSha256s,
+          assetSha256s: assetSha256s.isNotEmpty ? assetSha256s : null,
         );
       }
     }
