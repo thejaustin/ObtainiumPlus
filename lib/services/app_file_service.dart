@@ -859,8 +859,10 @@ class AppFileService {
       return downloadedFile;
     } on ObtainiumError {
       if (!usedExisting) rethrow;
-      logs?.add(
-        'Cached file failed SHA-256 verification; re-downloading fresh copy.',
+      unawaited(
+        logs?.add(
+          'Cached file failed SHA-256 verification; re-downloading fresh copy.',
+        ),
       );
       final freshFile = await redownloadFresh();
       await verifyFileSha256(freshFile, expectedSha256);

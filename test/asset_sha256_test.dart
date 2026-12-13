@@ -49,7 +49,7 @@ void main() {
             'draft': false,
             'published_at': '2026-12-05T03:19:49Z',
             'assets': [
-              {
+              <String, dynamic>{
                 'name': 'app-release.apk',
                 'url': apiUrl,
                 'browser_download_url': browserUrl,

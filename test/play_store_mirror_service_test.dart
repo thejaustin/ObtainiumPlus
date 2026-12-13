@@ -9,7 +9,7 @@ class _FakeApplicationInfo implements ApplicationInfo {
   _FakeApplicationInfo(this.flags);
 
   @override
-  final int? flags;
+  final int flags;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

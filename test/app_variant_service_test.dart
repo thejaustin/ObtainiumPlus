@@ -4,6 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:obtainium/services/app_variant_service.dart';
 import 'package:obtainium/utils/app_constants.dart';
 
+class _FakePackageManager implements AndroidPackageManager {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   const shizuku = InstalledVariant(
     packageName: AppConstants.shizukuStockId,
@@ -127,7 +132,7 @@ void main() {
           ),
         );
 
-        final pm = AndroidPackageManager();
+        final pm = _FakePackageManager();
         expect(
           await AppVariantService.isInstalledExactly(pm, 'com.buge.files'),
           isTrue,
