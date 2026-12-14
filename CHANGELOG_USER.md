@@ -2,6 +2,16 @@
 
 <!-- Add upcoming user-facing release notes here. When empty, CI automatically generates clean release notes from commit logs. -->
 
+### 🛠️ Fixes
+
+- **Stale SHA-256 update failures** — GitHub apps that reuse the same APK filename across releases (such as `app-release.apk`, e.g. Buge Files) no longer fail integrity verification against a hash saved from an older release. GitHub API release digests are now verified per asset URL, and a corrupted cached file is automatically cleared and re-downloaded once.
+- **System update scanner actually finds updates — and runs much faster** — fixed an inverted version check that skipped real updates, switched to batched update queries instead of downloading full version histories one app at a time, and included updated system apps (like Chrome or YouTube) while keeping OS stubs filtered out.
+- **Download notifications & update checks** — fixed progress notifications occasionally sticking after a download ends, and sped up normal app updates by skipping unnecessary variant probing when the exact package is already installed.
+
+### ✨ Improvements
+
+- **Live system scan UI** — System updates now stream in as batches finish, show real app icons and release notes previews, include a Cancel button, and display an up-to-date confirmation when no updates are found.
+
 ---
 
 ## [1.7.5-p34] — 2026-11-26
