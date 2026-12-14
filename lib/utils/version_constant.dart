@@ -1,1 +1,1 @@
-const currentObtainiumPlusVersion = '1.7.5-p37';
+const currentObtainiumPlusVersion = '1.7.5-p38';

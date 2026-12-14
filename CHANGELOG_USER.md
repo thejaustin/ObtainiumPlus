@@ -2,6 +2,10 @@
 
 <!-- Add upcoming user-facing release notes here. When empty, CI automatically generates clean release notes from commit logs. -->
 
+---
+
+## [1.7.5-p38] — 2026-12-14
+
 ### 🛠️ Fixes
 
 - **Stale SHA-256 update failures** — GitHub apps that reuse the same APK filename across releases (such as `app-release.apk`, e.g. Buge Files) no longer fail integrity verification against a hash saved from an older release. GitHub API release digests are now verified per asset URL, and a corrupted cached file is automatically cleared and re-downloaded once.
