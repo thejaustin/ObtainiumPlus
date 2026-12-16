@@ -2,6 +2,10 @@
 
 <!-- Add upcoming user-facing release notes here. When empty, CI automatically generates clean release notes from commit logs. -->
 
+### 🛠️ Fixes
+
+- **No more taps on the wrong app** — the list ignores taps for the moment it moves when an update check ends.
+
 ---
 
 ## [1.7.5-p38] — 2026-12-14
