@@ -859,28 +859,11 @@ class MainActivity : FlutterActivity() {
                     }
                     "getInstalledPackageInfos" -> {
                         val packages = call.argument<List<String>>("packages") ?: emptyList()
-                        val out = HashMap<String, Map<String, Any?>>()
-                        for (pkg in packages) {
-                            try {
-                                val pInfo = packageManager.getPackageInfo(pkg, 0)
-                                val label = try {
-                                    pInfo.applicationInfo?.let {
-                                        packageManager.getApplicationLabel(it).toString()
-                                    }
-                                } catch (_: Exception) {
-                                    null
-                                }
-                                out[pkg] = mapOf(
-                                    "label" to (if (label.isNullOrEmpty()) pkg else label),
-                                    "versionName" to pInfo.versionName,
-                                )
-                            } catch (_: PackageManager.NameNotFoundException) {
-                                // Expected for absent variant candidates.
-                            } catch (_: Exception) {
-                                // Ignore inaccessible packages.
-                            }
-                        }
-                        result.success(out)
+                        runOffThread(
+                            work = { getInstalledPackageInfos(packages) },
+                            onSuccess = { result.success(it) },
+                            onError = { result.error("PACKAGE_INFO_FAILED", it.message, null) },
+                        )
                     }
                     "getInstallerPackageName" -> {
                         val target = call.argument<String>("packageName")
@@ -1057,6 +1040,33 @@ class MainActivity : FlutterActivity() {
     /// Single worker so picker batches don't pile up threads; the package
     /// manager and icon rendering run off the Android main thread.
     private val labelIconExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+
+    /// Label and version of each package that is installed; absent ones are
+    /// left out. Reading labels opens each APK, so call it off the main thread.
+    private fun getInstalledPackageInfos(
+        packages: List<String>,
+    ): Map<String, Map<String, Any?>> {
+        val out = HashMap<String, Map<String, Any?>>()
+        for (pkg in packages) {
+            try {
+                val info = packageManager.getPackageInfo(pkg, 0)
+                val label = try {
+                    info.applicationInfo?.let {
+                        packageManager.getApplicationLabel(it).toString()
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+                out[pkg] = mapOf(
+                    "label" to (if (label.isNullOrEmpty()) pkg else label),
+                    "versionName" to info.versionName,
+                )
+            } catch (_: Exception) {
+                // Not installed (expected for variant candidates) or inaccessible.
+            }
+        }
+        return out
+    }
 
     /// File of the font the system currently uses, found by comparing metrics
     /// (same method as the android_system_font plugin, minus the main thread).
