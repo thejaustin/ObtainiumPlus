@@ -14,6 +14,7 @@
 - **False updates from Google Play** — releases older than the version you have installed (such as Termux and MapComplete) are no longer offered as updates
 - **Signing key check before downloading** — when a Google Play version is signed with a different key than your installed app, you're told before the download instead of after it
 - **Failed updates now say why** — updating from the app list, grid, swipe, menus or Update all shows the error instead of stopping silently
+- **No more taps on the wrong app** — the list ignores taps for the moment it moves when an update check ends.
 
 ---
 

@@ -12,6 +12,7 @@ import 'package:obtainium/components/apps/tag_filter_bar.dart';
 import 'package:obtainium/components/apps/app_dashboard.dart';
 import 'package:obtainium/components/apps/app_changelog.dart' as changelog;
 import 'package:obtainium/components/common/contextual_tip.dart';
+import 'package:obtainium/components/common/layout_shift_guard.dart';
 import 'package:obtainium/components/add_app_sheet.dart';
 import 'package:obtainium/utils/app_utils.dart';
 import 'package:obtainium/components/empty_state.dart';
@@ -91,6 +92,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
   );
   Set<String> selectedAppIds = {};
   final GlobalKey _listStartKey = GlobalKey();
+  final LayoutShiftController _listShift = LayoutShiftController();
   String? activeTag;
 
   // Inline discover search state
@@ -244,6 +246,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
 
   @override
   void dispose() {
+    _listShift.dispose();
     scrollController.removeListener(_onScroll);
     scrollFabState.dispose();
     scrollController.dispose();
@@ -2395,6 +2398,8 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                     const SliverToBoxAdapter(child: SideloadingNotice()),
                     if (plusSettings.plusEnableHomeDashboard)
                       SliverToBoxAdapter(
+                        child: LayoutShiftSource(
+                          controller: _listShift,
                         child: AppDashboard(
                           searchQuery: filter.nameFilter,
                           currentFilterMode: filter.statusFilter.isEmpty
@@ -2460,7 +2465,13 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                           onCheckUpdates: refresh,
                         ),
                       ),
-                    const SliverToBoxAdapter(child: ActiveOperationsBanner()),
+                      ),
+                    SliverToBoxAdapter(
+                      child: LayoutShiftSource(
+                        controller: _listShift,
+                        child: const ActiveOperationsBanner(),
+                      ),
+                    ),
                     if (_activeDiscoverQuery == null &&
                         filter.nameFilter.isEmpty &&
                         selectedAppIds.isEmpty &&
@@ -2500,7 +2511,10 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                     if (_activeDiscoverQuery != null)
                       ..._buildDiscoverResultsSlivers(context, plusSettings)
                     else
-                      getDisplayedList(),
+                      SliverLayoutShiftGuard(
+                        controller: _listShift,
+                        sliver: getDisplayedList(),
+                      ),
                     // Read the inset inside this Scaffold: accounts for Home's
                     // nav bar (extendBody) + system gesture area + FAB clearance.
                     SliverToBoxAdapter(
