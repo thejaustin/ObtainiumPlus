@@ -2854,16 +2854,11 @@ class AppsProvider with ChangeNotifier {
                   _findInBulkInstalledMap(bulkInstalledMap, app.id))
             : await getInstalledInfo(app.id);
         Uint8List? icon = canReuse ? this.apps[app.id]!.icon : null;
-        if (!canReuse) {
-          try {
-            icon = await info?.applicationInfo?.getAppIcon();
-          } catch (_) {}
-          try {
-            final label = await info?.applicationInfo?.getAppLabel();
-            if (label != null && label.isNotEmpty) {
-              app.name = label;
-            }
-          } catch (_) {}
+        if (!canReuse && info != null) {
+          final details = await AppInstallService.getLabelAndIcon(info);
+          icon = details.icon;
+          final label = details.label;
+          if (label != null && label.isNotEmpty) app.name = label;
         }
         if (attemptToCorrectInstallStatus) {
           app = getCorrectedInstallStatusAppIfPossible(app, info) ?? app;

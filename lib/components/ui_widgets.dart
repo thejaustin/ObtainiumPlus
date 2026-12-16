@@ -75,6 +75,12 @@ Future<bool> showContinueCancelDialog(
   return result != null;
 }
 
+/// Closes the dialog that owns [ctx]. A second tap on its button can arrive
+/// after the dialog is gone, where Navigator.of throws (OBTAINIUMPLUS-5A).
+void _closeDialog(BuildContext ctx) {
+  if (ctx.mounted) Navigator.maybeOf(ctx)?.pop();
+}
+
 void showMessage(dynamic e, BuildContext context, {bool isError = false}) {
   if (isError) AppHaptics.heavyImpact();
   if (isError) {
@@ -95,7 +101,7 @@ void showMessage(dynamic e, BuildContext context, {bool isError = false}) {
         content: Text(e.toString()),
         actions: [
           FilledButton.tonal(
-            onPressed: () => Navigator.of(ctx).pop(),
+            onPressed: () => _closeDialog(ctx),
             child: Text(tr('ok')),
           ),
         ],
@@ -144,9 +150,7 @@ void showMessage(dynamic e, BuildContext context, {bool isError = false}) {
           actions: [
             FilledButton.tonal(
               autofocus: isTV,
-              onPressed: () {
-                Navigator.of(ctx).pop(null);
-              },
+              onPressed: () => _closeDialog(ctx),
               child: Text(tr('ok')),
             ),
           ],

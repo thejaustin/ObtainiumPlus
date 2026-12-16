@@ -5,6 +5,8 @@
 ### 🛠️ Fixes
 
 - **No more taps on the wrong app** — the list ignores taps for the moment it moves when an update check ends.
+- **Fewer freezes** — app icons and the system font now load in the background.
+- **Error pop-ups close safely** — a second tap on OK no longer crashes the app.
 
 ---
 
