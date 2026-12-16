@@ -833,6 +833,11 @@ class MainActivity : FlutterActivity() {
                             }
                         }
                     }
+                    "getSystemFontPath" -> runOffThread(
+                        work = { findSystemFontPath() },
+                        onSuccess = { result.success(it) },
+                        onError = { result.error("SYSTEM_FONT_FAILED", it.message, null) },
+                    )
                     "listUsersPrivileged" -> {
                         Thread {
                             val out = listUsersViaShizuku()
@@ -1052,6 +1057,37 @@ class MainActivity : FlutterActivity() {
     /// Single worker so picker batches don't pile up threads; the package
     /// manager and icon rendering run off the Android main thread.
     private val labelIconExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+
+    /// File of the font the system currently uses, found by comparing metrics
+    /// (same method as the android_system_font plugin, minus the main thread).
+    private fun findSystemFontPath(): String {
+        val fallback = "/system/fonts/Roboto-Regular.ttf"
+        val skipped = setOf(fallback, "/system/fonts/DroidSansMono.ttf")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return fallback
+        fun metricsOf(face: android.graphics.Typeface) =
+            android.graphics.Paint().apply {
+                typeface = face
+                textSize = 100f
+            }.fontMetrics
+        fun close(a: Float, b: Float) = kotlin.math.abs(a - b) < 0.0001f
+        val target = metricsOf(android.graphics.Typeface.DEFAULT)
+        for (font in android.graphics.fonts.SystemFonts.getAvailableFonts()) {
+            val file = font.file ?: continue
+            if (file.absolutePath in skipped) continue
+            val m = try {
+                metricsOf(android.graphics.Typeface.createFromFile(file))
+            } catch (_: Exception) {
+                continue
+            }
+            if (close(target.ascent, m.ascent) && close(target.descent, m.descent) &&
+                close(target.leading, m.leading) && close(target.bottom, m.bottom) &&
+                close(target.top, m.top)
+            ) {
+                return file.absolutePath
+            }
+        }
+        return fallback
+    }
 
     /// Label + small PNG icon per package for the installed-apps picker. Icons
     /// are rendered at [sizePx] instead of full size, so each one is a few KB.

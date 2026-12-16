@@ -15,6 +15,8 @@
 - **Signing key check before downloading** — when a Google Play version is signed with a different key than your installed app, you're told before the download instead of after it
 - **Failed updates now say why** — updating from the app list, grid, swipe, menus or Update all shows the error instead of stopping silently
 - **No more taps on the wrong app** — the list ignores taps for the moment it moves when an update check ends.
+- **Fewer freezes** — app icons and the system font now load in the background.
+- **Error pop-ups close safely** — a second tap on OK no longer crashes the app.
 
 ---
 
