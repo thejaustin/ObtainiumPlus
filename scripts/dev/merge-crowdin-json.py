@@ -9,6 +9,10 @@ file this script takes only plain-string translations that differ from the
 English source, and keeps everything else (plurals, strings Crowdin has no
 translation for, key order) as the repo had it before the download.
 
+Text the repo itself had earlier and has since changed is not taken back either:
+the repo's version is the newer one. This needs the full git history; without it
+only that check is skipped.
+
 Usage: merge-crowdin-json.py BEFORE_DIR [TRANSLATIONS_DIR]
   BEFORE_DIR        copy of assets/translations taken before the download
   TRANSLATIONS_DIR  directory the download wrote to (default assets/translations)
@@ -16,6 +20,8 @@ Usage: merge-crowdin-json.py BEFORE_DIR [TRANSLATIONS_DIR]
 import glob
 import json
 import os
+import re
+import subprocess
 import sys
 
 
@@ -27,6 +33,24 @@ def indent_of(path):
         if stripped:
             return len(line) - len(stripped) or 2
     return 2
+
+
+def older_texts(path):
+    """Set of (key, text) the repo's file has ever had, from git history."""
+    rx = re.compile(r'^\+\s*"([^"]+)":\s*"(.*)",?$')
+    try:
+        log = subprocess.run(["git", "log", "-p", "-U0", "--no-renames", "--format=", "--", path], capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return set()
+    texts = set()
+    for line in log.decode("utf-8", "replace").split("\n"):
+        m = rx.match(line)
+        if m:
+            try:
+                texts.add((m.group(1), json.loads('"' + m.group(2) + '"')))
+            except ValueError:
+                pass
+    return texts
 
 
 def main():
@@ -47,6 +71,7 @@ def main():
         machine = {}
         if os.path.exists(machine_path):
             machine = json.load(open(machine_path, encoding="utf-8"))
+        older = older_texts(path)
         merged = {}
         # Keep the repo's key order (new keys go last) so a no-op download is a no-op diff.
         order = [k for k in before if k in en] + [k for k in en if k not in before]
@@ -58,7 +83,8 @@ def main():
             new = downloaded.get(key)
             # Crowdin still holds the AI-written seed strings as translations;
             # they live in machine/ and must not come back as human text.
-            if isinstance(new, str) and new.strip() and new != source and new != machine.get(key):
+            stale = new != before.get(key) and (key, new) in older if isinstance(new, str) else False
+            if isinstance(new, str) and new.strip() and new != source and new != machine.get(key) and not stale:
                 merged[key] = new
                 taken += new != before.get(key)
             else:

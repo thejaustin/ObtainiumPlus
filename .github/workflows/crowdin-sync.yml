@@ -12,18 +12,28 @@ on:
   push:
     branches: [main]
     paths:
-      - 'assets/translations/en.json'
+      - 'assets/translations/*.json'
   schedule:
     # Weekly Monday 06:17 UTC: pull translations and open a PR.
     - cron: '17 6 * * 1'
   workflow_dispatch:
     inputs:
       direction:
-        description: 'upload (send English strings), download (pull translations into a PR) or status (progress per language)'
+        description: 'upload (send English strings), push-translations (send the repo translations), download (pull translations into a PR) or status (progress per language)'
         required: true
         default: 'upload'
         type: choice
-        options: [upload, download, status]
+        options: [upload, push-translations, download, status]
+      apply:
+        description: 'With push-translations: make the changes. Off only lists them.'
+        required: false
+        default: false
+        type: boolean
+      add_languages:
+        description: 'With push-translations: Crowdin language ids to add to the project, comma-separated'
+        required: false
+        default: ''
+        type: string
       upload_translations:
         description: 'With upload: also send the repo translations (once, to seed Crowdin). Strings equal to English are skipped.'
         required: false
@@ -59,6 +69,38 @@ jobs:
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_TOKEN }}
 
+  # After a merge, translations people made in the repo go to Crowdin too, so
+  # both sides match, with their authors named in the project description. AI
+  # drafts are marked as machine-made; nothing is approved and nobody else's
+  # translation is removed (see the script).
+  push-translations:
+    name: Send repo translations to Crowdin
+    needs: upload-sources
+    if: |
+      !cancelled() && vars.CROWDIN_ENABLED == 'true' &&
+      ((github.event_name == 'push' && needs.upload-sources.result == 'success') ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.direction == 'push-translations'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: crowdin-push-translations
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Test the sync rules
+        run: python3 scripts/dev/test_crowdin_sync.py
+
+      - name: Compare and send
+        env:
+          CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_TOKEN }}
+          APPLY: ${{ (github.event_name == 'push' || github.event.inputs.apply == 'true') && '--apply' || '' }}
+          ADD_LANGUAGES: ${{ github.event.inputs.add_languages }}
+        run: |
+          set -o pipefail
+          python3 -u scripts/dev/crowdin-push-translations.py $APPLY --add-languages "$ADD_LANGUAGES" | tee -a "$GITHUB_STEP_SUMMARY"
+
   download-translations:
     name: Download translations from Crowdin → open PR
     if: |
@@ -69,6 +111,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           token: ${{ secrets.CROWDIN_PR_TOKEN || github.token }}
+          fetch-depth: 0 # the merge checks which text is newer
 
       - name: Remember the current translations
         run: cp -r assets/translations "$RUNNER_TEMP/translations-before"

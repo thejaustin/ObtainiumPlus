@@ -12,8 +12,9 @@ files:
       two_letters_code:
         # Crowdin language id → file name. Only codes whose file differs from
         # the two-letter code are listed. A language is added to the Crowdin
-        # project when its file exists here. Esperanto (en-EO.json) is not
-        # synced: its file name doesn't match a Crowdin language code.
+        # project when its file exists here. Esperanto
+        # (Crowdin: eo) has its own file name, en-EO.json.
+        eo: en-EO
         es-ES: es
         pt-PT: pt
         pt-BR: pt-BR

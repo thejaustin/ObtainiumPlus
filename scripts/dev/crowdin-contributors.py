@@ -7,12 +7,12 @@ returns `user`, `provider` (null when typed by a person; a machine engine such a
 google/deepl/ai otherwise) and `isPreTranslated` (Auto-Translation). Those that
 carry a provider or isPreTranslated are counted as machine, never as a person.
 
-Translations the repo owner uploaded to seed the project (the upload workflow
-ran 2026-11-27 05:22-05:32 UTC; created before --seed-cutoff) are skipped: they are older repo translations, credited by
-translation-provenance.py from git history instead.
+Everything under the repo owner's account is skipped: the sync uploads repo
+translations with that account (crowdin-push-translations.py), so Crowdin can't
+tell who wrote them. translation-provenance.py credits them from git history.
 
 Env: CROWDIN_PROJECT_ID, CROWDIN_PERSONAL_TOKEN (needs project.translation read).
-Usage: crowdin-contributors.py [--out FILE] [--seed-cutoff 2026-11-27T05:40:00Z] [--owner USERNAME]
+Usage: crowdin-contributors.py [--out FILE] [--owner USERNAME]
 """
 import argparse, collections, json, os, sys, urllib.request
 
@@ -39,22 +39,23 @@ def pages(path, **q):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="docs/CROWDIN_CONTRIBUTORS.md")
-    ap.add_argument("--seed-cutoff", default="2026-11-27T05:40:00Z")
     ap.add_argument("--owner", default="thejaustin")
     args = ap.parse_args()
     pid = os.environ["CROWDIN_PROJECT_ID"]
     langs = get(f"/projects/{pid}")["data"]["targetLanguageIds"]
     people = collections.defaultdict(collections.Counter)  # username -> lang -> n
     machine = collections.Counter()
-    skipped = 0
+    skipped = unknown = 0  # unknown: machine-made and not our own marked drafts
     for lang in langs:
         for t in pages(f"/projects/{pid}/languages/{lang}/translations"):
             if t.get("provider") or t.get("isPreTranslated"):
                 machine[lang] += 1
+                if (t.get("user") or {}).get("username") != args.owner:
+                    unknown += 1
                 continue
             user = t.get("user") or {}
             name = user.get("username")
-            if not name or (name == args.owner and t["createdAt"] < args.seed_cutoff):
+            if not name or name == args.owner:
                 skipped += 1
                 continue
             people[name][lang] += 1
@@ -68,9 +69,9 @@ def main():
         f.write(f"\nMachine-made (Auto-Translation or MT engine), **not** credited to anyone: {sum(machine.values())}")
         if machine:
             f.write(" (" + ", ".join(f"{l} {n}" for l, n in sorted(machine.items())) + ")")
-        f.write(f"\n\nSkipped as seed import: {skipped}\n")
-    print(f"people={len(people)} machine={sum(machine.values())} seed_skipped={skipped}")
-    if machine:
+        f.write(f"\n\nUploaded from the repo, credited there: {skipped}\n")
+    print(f"people={len(people)} machine={sum(machine.values())} from_repo={skipped}")
+    if unknown:
         print("::warning::Crowdin has machine-made translations; the sync merges them like any other text. Review before merging.")
 
 
