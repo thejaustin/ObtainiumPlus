@@ -10,12 +10,13 @@ files:
     translation: /assets/translations/%two_letters_code%.json
     languages_mapping:
       two_letters_code:
-        # Crowdin language id → file name. Only codes whose file differs from
-        # the two-letter code are listed. A language is added to the Crowdin
-        # project when its file exists here. Esperanto
-        # (Crowdin: eo) has its own file name, en-EO.json.
+        # Crowdin language id → file name, where the two differ. A language
+        # also has to be added to the Crowdin project; the push-translations job
+        # warns about locale files that aren't there.
         eo: en-EO
         es-ES: es
+        ml-IN: ml
+        sv-SE: sv
         pt-PT: pt
         pt-BR: pt-BR
         zh-CN: zh
