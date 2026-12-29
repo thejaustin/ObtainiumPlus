@@ -16,19 +16,17 @@ jobs:
         with:
           fetch-depth: 0
 
-        # we only need the JSON files
-      - name: Get JSON PR files
-        id: changed
-        # get only the changed files
+      # Only the changed files. Names are passed as data, never pasted into the script.
+      - name: Validate changed translations
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          echo "files<<EOF" >> "$GITHUB_OUTPUT"
-          (git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -E '^assets/translations/.*\.json$' || true) >> "$GITHUB_OUTPUT"
-          echo "EOF" >> "$GITHUB_OUTPUT"
-        
-
-      - name: Validate
-        if: steps.changed.outputs.files != ''
-        run: |
-          echo "Validating files: ${{ steps.changed.outputs.files }}"
-          jq empty ${{ steps.changed.outputs.files }}
-          python3 scripts/dev/check-translations.py ${{ steps.changed.outputs.files }}
+          git diff -z --name-only --diff-filter=d "origin/$BASE_REF...HEAD" -- 'assets/translations/*.json' > "$RUNNER_TEMP/files"
+          mapfile -d '' files < "$RUNNER_TEMP/files"
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No translation files changed"
+            exit 0
+          fi
+          printf 'Validating %s\n' "${files[@]}"
+          jq empty "${files[@]}"
+          python3 scripts/dev/check-translations.py "${files[@]}"
