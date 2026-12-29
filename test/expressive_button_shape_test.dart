@@ -9,12 +9,14 @@ void main() {
     bool expressive = true,
     double? radius = 28, // the app always passes a radius (default 28)
     ButtonStyleMode mode = ButtonStyleMode.pressMorph,
+    double depth = 0.5,
   }) => ThemeBuilder.buildTheme(
     colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
     useSystemFont: false,
     plusEnableMaterialExpressive: expressive,
     cornerRadius: radius,
     buttonStyleMode: mode,
+    buttonMorphDepth: depth,
   );
 
   ButtonStyle? Function(ThemeData)? pick(int i) => [
@@ -40,6 +42,15 @@ void main() {
       }
     },
   );
+
+  test('depth scales the pressed radius and is clamped', () {
+    for (final (depth, expected) in [(0.2, 19.2), (0.9, 2.4), (5.0, 2.4)]) {
+      final style = pick(0)!(build(depth: depth));
+      final pressed = shape(style, {WidgetState.pressed});
+      final radius = pressed.borderRadius as BorderRadius;
+      expect(radius.topLeft.x, closeTo(expected, 0.001));
+    }
+  });
 
   test('morph animates: the midpoint lies between rest and pressed', () {
     final style = build().filledButtonTheme.style;

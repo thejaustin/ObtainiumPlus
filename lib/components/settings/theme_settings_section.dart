@@ -617,6 +617,18 @@ class ThemeSettingsSection extends StatelessWidget {
             ],
           ),
         ),
+        if (available && current == ButtonStyleMode.pressMorph)
+          SettingsSliderTile(
+            icon: Icons.touch_app_rounded,
+            title: tr('buttonMorphDepth'),
+            value: plusSettings.plusButtonMorphDepth,
+            defaultValue: 0.5,
+            min: 0.2,
+            max: 0.9,
+            divisions: 14,
+            labelBuilder: (v) => '${(v * 100).round()}%',
+            onChanged: (val) => plusSettings.plusButtonMorphDepth = val,
+          ),
         const SizedBox(height: 8),
       ],
     );

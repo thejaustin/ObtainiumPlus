@@ -559,6 +559,13 @@ class PlusSettingsProvider with ChangeNotifier {
   set plusButtonStyleMode(ButtonStyleMode val) =>
       _setString('plusButtonStyleMode', val.name);
 
+  /// How far press-morph buttons tighten their corners while pressed:
+  /// 0.2 = barely, 0.9 = nearly square. Pressed radius = rest * (1 - depth).
+  double get plusButtonMorphDepth =>
+      _getDouble('plusButtonMorphDepth', defaultValue: 0.5).clamp(0.2, 0.9);
+  set plusButtonMorphDepth(double val) =>
+      _setDouble('plusButtonMorphDepth', val);
+
   /// Visual presentation style for app description and about info
   AppDescriptionStyle get plusAppDescriptionStyle {
     final str = _getString(

@@ -821,13 +821,18 @@ class _ObtainiumState extends State<Obtainium> {
       plusGlobalCornerRadius,
       buttonStyleMode,
       animateButtons,
+      buttonMorphDepth,
     ) = context
-        .select<PlusSettingsProvider, (bool, double, ButtonStyleMode, bool)>(
+        .select<
+          PlusSettingsProvider,
+          (bool, double, ButtonStyleMode, bool, double)
+        >(
           (p) => (
             p.plusEnableMaterialExpressive,
             p.plusGlobalCornerRadius,
             p.plusButtonStyleMode,
             p.plusEnableEnhancedAnimations,
+            p.plusButtonMorphDepth,
           ),
         );
     final (appShapes, customShapes) = context
@@ -977,6 +982,7 @@ class _ObtainiumState extends State<Obtainium> {
                   isTV: isTV,
                   buttonStyleMode: buttonStyleMode,
                   animateButtons: animateButtons,
+                  buttonMorphDepth: buttonMorphDepth,
                 )
               : buildUpstreamTheme(
                   scheme,

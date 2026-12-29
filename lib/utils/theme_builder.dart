@@ -18,6 +18,7 @@ class ThemeBuilder {
     bool isTV = false,
     ButtonStyleMode buttonStyleMode = ButtonStyleMode.standard,
     bool animateButtons = true,
+    double buttonMorphDepth = 0.5,
   }) {
     // "Match system Material style": follow the device look as closely as
     // possible — the (untouched) dynamic colour scheme, the system font, and
@@ -71,7 +72,7 @@ class ThemeBuilder {
     final morph =
         plusEnableMaterialExpressive &&
             buttonStyleMode != ButtonStyleMode.standard
-        ? _ButtonMorph(animated: animateButtons)
+        ? _ButtonMorph(animated: animateButtons, depth: buttonMorphDepth)
         : null;
     return ThemeData(
       useMaterial3: true,
@@ -1057,7 +1058,7 @@ class ThemeBuilder {
   ) {
     if (morph == null) return null;
     final rest = (cornerRadius ?? 24).clamp(0.0, 24.0);
-    final pressed = rest / 2;
+    final pressed = rest * (1 - morph.depth.clamp(0.2, 0.9));
     if (pressed == rest) return null;
     return WidgetStateProperty.resolveWith(
       (states) =>
@@ -1079,8 +1080,11 @@ class ThemeBuilder {
 
 /// Press-morph settings for the M3E button themes.
 class _ButtonMorph {
-  const _ButtonMorph({required this.animated});
+  const _ButtonMorph({required this.animated, required this.depth});
   final bool animated;
+
+  /// Fraction of the rest radius removed while pressed (0.2–0.9).
+  final double depth;
 }
 
 /// Strong focus overlays for TV, where the D-pad focus highlight is the only
