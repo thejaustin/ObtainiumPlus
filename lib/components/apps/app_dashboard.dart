@@ -14,6 +14,7 @@ import 'package:obtainium/utils/modal_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:obtainium/utils/app_constants.dart';
 import 'package:obtainium/components/apps/m3e_segmented_filter.dart';
+import 'package:obtainium/utils/start_updates.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 
 class AppDashboard extends StatefulWidget {
@@ -397,7 +398,7 @@ class _AppDashboardState extends State<AppDashboard>
                               scaleDownFactor: 0.94,
                               onTap: () {
                                 AppHaptics.mediumImpact();
-                                appsProvider.downloadAndInstallLatestApps(
+                                appsProvider.startUpdates(
                                   updateApps.map((a) => a.app.id).toList(),
                                   context,
                                 );
@@ -892,7 +893,7 @@ class _AppDashboardState extends State<AppDashboard>
                     child: AppFilledButton.icon(
                       onPressed: () {
                         AppHaptics.heavyImpact();
-                        appsProvider.downloadAndInstallLatestApps(
+                        appsProvider.startUpdates(
                           appsProvider.selectedAppIds.toList(),
                           context,
                         );

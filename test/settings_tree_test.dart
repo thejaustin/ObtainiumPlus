@@ -99,6 +99,7 @@ void main() {
     'plusPinnedBorderAccent': tr('plusPinnedBorderAccent'),
     'plusCategoryAccentRibbon': tr('plusCategoryAccentRibbon'),
     'plusUpdateExpressiveBadge': tr('plusUpdateExpressiveBadge'),
+    'plusUpdateTitlePill': tr('plusUpdateTitlePill'),
     'plusIconRimBorder': tr('plusIconRimBorder'),
     'plusEnableModernAppListTile': tr('plusEnableModernAppListTile'),
     'groupByCategory': tr('groupByCategory'),

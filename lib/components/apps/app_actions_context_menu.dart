@@ -14,6 +14,7 @@ import 'package:obtainium/utils/card_metrics.dart';
 import 'package:obtainium/utils/device_utils.dart';
 import 'package:obtainium/components/apps/app_variants_sheet.dart';
 import 'package:obtainium/components/common/drag_handle.dart';
+import 'package:obtainium/utils/start_updates.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -158,11 +159,9 @@ class AppActionsContextMenu {
                               onTap: () {
                                 AppHaptics.selectionClick();
                                 Navigator.pop(context);
-                                context
-                                    .read<AppsProvider>()
-                                    .downloadAndInstallLatestApps([
-                                      appInMemory.app.id,
-                                    ], context);
+                                context.read<AppsProvider>().startUpdates([
+                                  appInMemory.app.id,
+                                ], context);
                               },
                             ),
                           );
@@ -187,11 +186,9 @@ class AppActionsContextMenu {
                               onTap: () {
                                 AppHaptics.selectionClick();
                                 Navigator.pop(context);
-                                context
-                                    .read<AppsProvider>()
-                                    .downloadAndInstallLatestApps([
-                                      appInMemory.app.id,
-                                    ], context);
+                                context.read<AppsProvider>().startUpdates([
+                                  appInMemory.app.id,
+                                ], context);
                               },
                             ),
                           );
@@ -211,11 +208,9 @@ class AppActionsContextMenu {
                               onTap: () {
                                 AppHaptics.selectionClick();
                                 Navigator.pop(context);
-                                context
-                                    .read<AppsProvider>()
-                                    .downloadAndInstallLatestApps([
-                                      appInMemory.app.id,
-                                    ], context);
+                                context.read<AppsProvider>().startUpdates([
+                                  appInMemory.app.id,
+                                ], context);
                               },
                             ),
                           );

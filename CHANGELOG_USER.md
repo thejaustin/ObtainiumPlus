@@ -6,6 +6,14 @@
 
 - **Button style** — choose Standard, press morph or Material UI buttons in Settings → Theme
 - **Press squeeze** — with press morph selected, a slider sets how far button corners tighten while pressed
+- **Cleaner app grid** — icons stay clear, and updates show as a slim, tappable pill around the app's name. Turn off "Update pill on title" in Settings → Home for the old look
+- **Confirmations** — setup now asks whether you want to confirm mirror downloads, track-only apps and Update all, or see fewer pop-ups
+
+### 🛠️ Fixes
+
+- **False updates from Google Play** — releases older than the version you have installed (such as Termux and MapComplete) are no longer offered as updates
+- **Signing key check before downloading** — when a Google Play version is signed with a different key than your installed app, you're told before the download instead of after it
+- **Failed updates now say why** — updating from the app list, grid, swipe, menus or Update all shows the error instead of stopping silently
 
 ---
 

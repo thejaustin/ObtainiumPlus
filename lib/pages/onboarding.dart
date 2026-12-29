@@ -869,7 +869,70 @@ class _OnboardingPageState extends State<OnboardingPage>
             ),
           ),
 
-          // ── 6. Quick-Add Menu ────────────────────────────────────────────────
+          // ── 6. Confirmations ─────────────────────────────────────────────────
+          PageViewModel(
+            title: tr('onboardingPromptsTitle'),
+            image: Icon(
+              Icons.rule_rounded,
+              size: 80,
+              color: colorScheme.primary,
+            ),
+            decoration: pageDecoration,
+            bodyWidget: Consumer<SettingsProvider>(
+              builder: (context, settings, _) {
+                Widget choice(bool fewer, String title, String subtitle) =>
+                    RadioListTile<bool>.adaptive(
+                      value: fewer,
+                      title: Text(
+                        title,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(subtitle),
+                    );
+                return Material(
+                  type: MaterialType.transparency,
+                  child: RadioGroup<bool>(
+                    groupValue: settings.fewerPrompts,
+                    onChanged: (fewer) {
+                      if (fewer == null) return;
+                      AppHaptics.selectionClick();
+                      settings.fewerPrompts = fewer;
+                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          tr('onboardingPromptsSubtitle'),
+                          textAlign: TextAlign.center,
+                          style: pageDecoration.bodyTextStyle,
+                        ),
+                        const SizedBox(height: 12),
+                        choice(
+                          false,
+                          tr('promptsAsk'),
+                          tr('promptsAskDescription'),
+                        ),
+                        choice(
+                          true,
+                          tr('promptsFewer'),
+                          tr('promptsFewerDescription'),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          tr('promptsSafetyNote'),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colorScheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // ── 7. Quick-Add Menu ────────────────────────────────────────────────
           PageViewModel(
             title: 'Quick-Add Menu',
             image: Icon(
@@ -939,7 +1002,7 @@ class _OnboardingPageState extends State<OnboardingPage>
             ),
           ),
 
-          // ── 7. Personalize ───────────────────────────────────────────────────
+          // ── 8. Personalize ───────────────────────────────────────────────────
           PageViewModel(
             title: 'Personalize',
             image: Icon(
@@ -1086,6 +1149,8 @@ class _OnboardingPageState extends State<OnboardingPage>
           size: const Size(10.0, 10.0),
           color: colorScheme.onSurfaceVariant,
           activeSize: const Size(22.0, 10.0),
+          // The default 6 overflows the controls row with this many pages.
+          spacing: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
           activeShape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(25.0)),
           ),

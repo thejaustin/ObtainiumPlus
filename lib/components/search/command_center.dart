@@ -28,6 +28,7 @@ import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/utils/app_constants.dart';
 import 'package:obtainium/utils/card_metrics.dart';
 import 'package:obtainium/utils/fuzzy_search.dart';
+import 'package:obtainium/utils/start_updates.dart';
 import 'package:obtainium/components/ui_widgets.dart';
 
 class CommandCenter extends StatefulWidget {
@@ -95,9 +96,7 @@ class _CommandCenterState extends State<CommandCenter> {
                   ? SnackBarAction(
                       label: tr('install'),
                       onPressed: () {
-                        ap.downloadAndInstallLatestApps([
-                          newApp.app.id,
-                        ], context);
+                        ap.startUpdates([newApp.app.id], context);
                       },
                     )
                   : null,
@@ -951,9 +950,7 @@ class _CommandCenterState extends State<CommandCenter> {
                         tooltip: tr('update'),
                         onPressed: () {
                           AppHaptics.selectionClick();
-                          appsProvider.downloadAndInstallLatestApps([
-                            app.app.id,
-                          ], context);
+                          appsProvider.startUpdates([app.app.id], context);
                         },
                       ),
                     )
@@ -967,9 +964,7 @@ class _CommandCenterState extends State<CommandCenter> {
                         tooltip: tr('install'),
                         onPressed: () {
                           AppHaptics.selectionClick();
-                          appsProvider.downloadAndInstallLatestApps([
-                            app.app.id,
-                          ], context);
+                          appsProvider.startUpdates([app.app.id], context);
                         },
                       ),
                     )
@@ -1163,9 +1158,7 @@ class _CommandCenterState extends State<CommandCenter> {
                                     .where((a) => a.app.url == url)
                                     .firstOrNull;
                                 if (match != null) {
-                                  ap.downloadAndInstallLatestApps([
-                                    match.app.id,
-                                  ], context);
+                                  ap.startUpdates([match.app.id], context);
                                 }
                               },
                             ),
@@ -1251,9 +1244,7 @@ class _CommandCenterState extends State<CommandCenter> {
                           .where((a) => a.app.url == _query)
                           .firstOrNull;
                       if (match != null) {
-                        ap.downloadAndInstallLatestApps([
-                          match.app.id,
-                        ], context);
+                        ap.startUpdates([match.app.id], context);
                       }
                     } else {
                       _submitAddAppUrl(_query);
@@ -1346,7 +1337,7 @@ class _CommandCenterState extends State<CommandCenter> {
                       ),
                       onPressed: () {
                         AppHaptics.selectionClick();
-                        appsProvider.downloadAndInstallLatestApps(
+                        appsProvider.startUpdates(
                           appsWithUpdates.map((a) => a.app.id).toList(),
                           context,
                         );

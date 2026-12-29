@@ -930,6 +930,13 @@ class PlusSettingsProvider with ChangeNotifier {
   set plusUpdateExpressiveBadge(bool val) =>
       _setBool('plusUpdateExpressiveBadge', val);
 
+  /// On grid tiles, put the update action in a slim pill around the app's
+  /// name instead of a badge or a version pill. Wins over
+  /// [plusUpdateExpressiveBadge] there.
+  bool get plusUpdateTitlePill =>
+      _getBool('plusUpdateTitlePill', defaultValue: true);
+  set plusUpdateTitlePill(bool val) => _setBool('plusUpdateTitlePill', val);
+
   /// Add a subtle rim border to app icons so icons with transparent or white
   /// backgrounds don't dissolve into the card background.
   bool get plusIconRimBorder =>

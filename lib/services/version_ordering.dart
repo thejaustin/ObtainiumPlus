@@ -5,6 +5,9 @@
 // label the other lacks, `1.4.0-rc1` vs `1.4.0`, an app switching from date
 // versions to semantic ones), the release timeline decides: when each version
 // came out, from the app's version history.
+//
+// Google Play mirror releases also state their Android version code. Android
+// itself refuses a lower one, so there it overrules everything else.
 
 import 'package:obtainium/models/app.dart';
 import 'package:obtainium/models/version_history_entry.dart';
@@ -12,6 +15,9 @@ import 'package:obtainium/utils/version_utils.dart';
 
 /// What settled a [VersionOrdering].
 enum VersionOrderBasis {
+  /// The release's Android version code is below the installed one.
+  versionCode,
+
   /// The full version strings compared cleanly.
   version,
 
@@ -45,12 +51,48 @@ class VersionOrdering {
 /// re-tags, mirrors and time zones blur them.
 const Duration releaseDateMargin = Duration(hours: 6);
 
+/// Looks up the version code Android reports for an installed app, or null
+/// when it isn't installed. Set by AppsProvider.
+int? Function(String appId)? installedVersionCodeOf;
+
+/// The highest version code among [app]'s release files, for sources that put
+/// it in the file name (`<app id>-<version code>-<abis>.xapk`, see APKPure).
+/// Null for every other source.
+int? mirrorReleaseVersionCode(App app) {
+  final host = Uri.tryParse(app.url)?.host ?? '';
+  final isMirror = const [
+    'play.google.com',
+    'apkpure.com',
+    'apkpure.net',
+  ].any((h) => host == h || host.endsWith('.$h'));
+  if (!isMirror) return null;
+  final pattern = RegExp('^${RegExp.escape(app.id)}-(\\d+)[-.]');
+  int? highest;
+  for (final file in app.apkUrls) {
+    final code = int.tryParse(pattern.firstMatch(file.key)?.group(1) ?? '');
+    if (code != null && (highest == null || code > highest)) highest = code;
+  }
+  return highest;
+}
+
 /// Orders [installed] against [latest] for [app]; see the file comment.
 VersionOrdering resolveVersionOrdering(
   App app,
   String installed,
   String latest,
 ) {
+  // The files belong to the app's current latest version only.
+  if (latest == app.latestVersion) {
+    final installedCode = installedVersionCodeOf?.call(app.id);
+    final releaseCode = mirrorReleaseVersionCode(app);
+    if (installedCode != null &&
+        installedCode > 0 &&
+        releaseCode != null &&
+        releaseCode > 0 &&
+        releaseCode < installedCode) {
+      return const VersionOrdering(1, VersionOrderBasis.versionCode);
+    }
+  }
   final full = compareVersionStrings(installed, latest);
   if (full != null) {
     // A scheme switch (`2024.10.5` -> `3.2.0`) reads as a downgrade by the

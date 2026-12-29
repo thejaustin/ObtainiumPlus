@@ -29,6 +29,48 @@ Set<String> certHashesFromSigningInfo(SigningInfo? signingInfo) {
   return certs?.map(formatCertHash).toSet() ?? {};
 }
 
+/// Where an app's settings keep the signers its source lists for the latest
+/// release (SHA-1, lowercase hex).
+const String sourceSignersKey = 'sourceSignerSha1s';
+
+/// Whether [released] and [installed] are both known and share no signer, so
+/// Android would refuse the update. A source may list only the newest key, so
+/// an app that changed keys properly can land here too: offer a way past it.
+bool signersDiffer(Set<String> released, Set<String> installed) =>
+    released.isNotEmpty &&
+    installed.isNotEmpty &&
+    released.intersection(installed).isEmpty;
+
+/// Whether the release [settings] describe is signed with another key than
+/// the installed [appId]. False when either side is unknown.
+Future<bool> releaseSignerDiffers(
+  String appId,
+  Map<String, dynamic> settings,
+) async {
+  final listed = settings[sourceSignersKey];
+  if (listed is! List || listed.isEmpty) return false;
+  try {
+    final info = await _packageManager.getPackageInfo(
+      packageName: appId,
+      flags: _signingInfoFlags,
+    );
+    final signingInfo = info?.signingInfo;
+    final certs = signingInfo == null
+        ? null
+        : signingInfo.hasMultipleSigners
+        ? signingInfo.apkContentSigners
+        : signingInfo.signingCertificateHistory;
+    return signersDiffer(listed.map((e) => e.toString()).toSet(), {
+      for (final cert in certs ?? const <Uint8List>[])
+        sha1.convert(cert).toString(),
+    });
+  } catch (_) {
+    // Not installed, or signing info unavailable: the check on the downloaded
+    // file still applies.
+    return false;
+  }
+}
+
 /// Signer certificate hashes of the APK at [apkPath], or an empty set when the
 /// signing info is unavailable (pre-API 28 or unreadable archive).
 Future<Set<String>> apkSigningCertHashes(String apkPath) async =>

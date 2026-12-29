@@ -434,6 +434,7 @@ void main() {
         .widget<PageView>(find.byType(PageView))
         .controller!;
     var sawSwitch = false;
+    var choseFewerPrompts = false;
     var page = 0;
     while (true) {
       controller.jumpToPage(page);
@@ -441,6 +442,18 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull, reason: 'page ${page + 1}');
       sawSwitch |= tester.any(find.byType(SwitchListTile));
+      final fewer = find.text('Fewer pop-ups');
+      if (!choseFewerPrompts && tester.any(fewer)) {
+        final settings = tester.element(fewer).read<SettingsProvider>();
+        expect(settings.fewerPrompts, isFalse);
+        await tester.ensureVisible(fewer);
+        await tester.tap(fewer);
+        await tester.pump();
+        expect(settings.hideAPKOriginWarning, isTrue);
+        expect(settings.hideTrackOnlyWarning, isTrue);
+        expect(settings.skipBulkUpdateConfirmation, isTrue);
+        choseFewerPrompts = true;
+      }
       if (controller.position.pixels >= controller.position.maxScrollExtent) {
         break;
       }
@@ -448,6 +461,7 @@ void main() {
     }
     expect(page, greaterThanOrEqualTo(4));
     expect(sawSwitch, isTrue);
+    expect(choseFewerPrompts, isTrue);
     expect(
       find.ancestor(of: find.byType(PageView), matching: find.byType(Scaffold)),
       findsWidgets,

@@ -13,6 +13,7 @@ import 'package:obtainium/providers/behavior_settings_provider.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/providers/source_provider.dart';
 import 'package:obtainium/services/app_install_service.dart';
+import 'package:obtainium/utils/start_updates.dart';
 import 'package:obtainium/utils/haptic_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -523,7 +524,7 @@ class CategorySections extends StatelessWidget {
       switch (action) {
         case AppSwipeAction.update:
           if (hasUpdate) {
-            appsProvider.downloadAndInstallLatestApps([app.app.id], context);
+            appsProvider.startUpdates([app.app.id], context);
           }
           break;
         case AppSwipeAction.togglePin:

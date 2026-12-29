@@ -12,6 +12,7 @@ import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/providers/view_settings_provider.dart';
 import 'package:obtainium/utils/app_constants.dart';
 import 'package:obtainium/utils/card_metrics.dart';
+import 'package:obtainium/utils/start_updates.dart';
 import 'package:obtainium/utils/haptic_utils.dart';
 import 'package:provider/provider.dart';
 
@@ -513,7 +514,7 @@ class _AppGridTileState extends State<AppGridTile>
                 if (!isCardless &&
                     widget.hasUpdate &&
                     !widget.isSelected &&
-                    !plusSettings.plusUpdateExpressiveBadge)
+                    !_updatesFromPill(plusSettings))
                   Positioned(
                     top: -3,
                     right: -3,
@@ -624,22 +625,30 @@ class _AppGridTileState extends State<AppGridTile>
               SizedBox(height: isCompactTile ? 3 : 5),
               // App name: 1 line on compact square tiles, up to 2 lines on standard square tiles
               Flexible(
-                child: Text(
-                  widget.appInMemory.name,
-                  maxLines: (isCompactTile || isDownloading) ? 1 : 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: isUltraCompactTile
-                        ? 10.5
-                        : (isCompactTile ? 11.5 : 12.2),
-                    fontWeight:
-                        (widget.appInMemory.app.pinned || widget.hasUpdate)
-                        ? FontWeight.w700
-                        : FontWeight.w600,
-                    letterSpacing: -0.2,
-                    height: 1.18,
-                    color: colorScheme.onSurface,
+                child: _withUpdatePill(
+                  plusSettings,
+                  Text(
+                    widget.appInMemory.name,
+                    maxLines:
+                        (isCompactTile ||
+                            isDownloading ||
+                            _showsTitlePill(plusSettings))
+                        ? 1
+                        : 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: isUltraCompactTile
+                          ? 10.5
+                          : (isCompactTile ? 11.5 : 12.2),
+                      fontWeight:
+                          (widget.appInMemory.app.pinned || widget.hasUpdate)
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                      letterSpacing: -0.2,
+                      height: 1.18,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                 ),
               ),
@@ -669,7 +678,10 @@ class _AppGridTileState extends State<AppGridTile>
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Footer: Action Pill or Status Pill
-            if (!isUltraCompactTile || widget.hasUpdate) ...[
+            // With the title pill the smallest tiles have no room for a
+            // version, and don't need it to show there is an update.
+            if (!isUltraCompactTile ||
+                (widget.hasUpdate && !plusSettings.plusUpdateTitlePill)) ...[
               if (widget.hasUpdate) ...[
                 _buildUpdateVersionPill(colorScheme, plusSettings),
               ] else if (!isCardless &&
@@ -728,16 +740,20 @@ class _AppGridTileState extends State<AppGridTile>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                widget.appInMemory.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: widget.appInMemory.app.pinned || widget.hasUpdate
-                      ? FontWeight.w700
-                      : FontWeight.w600,
-                  letterSpacing: -0.2,
+              _withUpdatePill(
+                plusSettings,
+                Text(
+                  widget.appInMemory.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight:
+                        widget.appInMemory.app.pinned || widget.hasUpdate
+                        ? FontWeight.w700
+                        : FontWeight.w600,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
               if (viewSettings.displayShowAuthor &&
@@ -926,7 +942,7 @@ class _AppGridTileState extends State<AppGridTile>
         if (isCardless &&
             widget.hasUpdate &&
             !widget.isSelected &&
-            !plusSettings.plusUpdateExpressiveBadge)
+            !_updatesFromPill(plusSettings))
           Positioned(
             top: -4,
             right: -4,
@@ -943,7 +959,7 @@ class _AppGridTileState extends State<AppGridTile>
         // Updates live in the top-right badge (or the expressive pill); the
         // icon corner keeps install / in-progress states.
         if (!widget.hasUpdate ||
-            (plusSettings.plusUpdateExpressiveBadge &&
+            (_updatesFromPill(plusSettings) &&
                 widget.appInMemory.downloadProgress != null))
           Positioned(
             right: -(40 - (iconSize * 0.46).clamp(20.0, 28.0)) / 2 - 2,
@@ -961,7 +977,7 @@ class _AppGridTileState extends State<AppGridTile>
                   ? colorScheme.surface
                   : cardColor,
               onPressed: () {
-                context.read<AppsProvider>().downloadAndInstallLatestApps([
+                context.read<AppsProvider>().startUpdates([
                   widget.appInMemory.app.id,
                 ], context);
               },
@@ -996,6 +1012,64 @@ class _AppGridTileState extends State<AppGridTile>
     return DateFormat('yyyy-MM-dd').format(date.toLocal());
   }
 
+  /// Whether a pill below the icon carries the update action, so the icon
+  /// itself stays clear.
+  bool _updatesFromPill(PlusSettingsProvider plusSettings) =>
+      plusSettings.plusUpdateExpressiveBadge ||
+      plusSettings.plusUpdateTitlePill;
+
+  bool _showsTitlePill(PlusSettingsProvider plusSettings) =>
+      plusSettings.plusUpdateTitlePill &&
+      widget.hasUpdate &&
+      !widget.isSelected &&
+      widget.appInMemory.downloadProgress == null;
+
+  /// Wraps the app name in a slim pill that updates the app on tap, when
+  /// [PlusSettingsProvider.plusUpdateTitlePill] asks for it.
+  Widget _withUpdatePill(PlusSettingsProvider plusSettings, Widget title) {
+    if (!_showsTitlePill(plusSettings)) return title;
+    final colorScheme = Theme.of(context).colorScheme;
+    final accent = widget.isAmbiguous
+        ? colorScheme.tertiary
+        : colorScheme.primary;
+    return Semantics(
+      button: true,
+      label: '${tr('update')} ${widget.appInMemory.name}',
+      excludeSemantics: true,
+      child: ScaleTouchWrapper(
+        hapticOnPressDown: true,
+        scaleDownFactor: 0.94,
+        onTap: () {
+          AppHaptics.selectionClick();
+          context.read<AppsProvider>().startUpdates([
+            widget.appInMemory.app.id,
+          ], context);
+        },
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(5, 2, 7, 2),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(CardMetrics.pillRadius),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                widget.isAmbiguous
+                    ? Icons.help_outline_rounded
+                    : Icons.arrow_downward_rounded,
+                size: 11,
+                color: accent,
+              ),
+              const SizedBox(width: 2),
+              Flexible(child: title),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Shows the update target version; when [plusUpdateExpressiveBadge] is enabled,
   /// renders as an interactive M3E action capsule with a download icon that triggers
   /// updating directly on tap.
@@ -1003,7 +1077,8 @@ class _AppGridTileState extends State<AppGridTile>
     ColorScheme colorScheme,
     PlusSettingsProvider plusSettings,
   ) {
-    if (!plusSettings.plusUpdateExpressiveBadge) {
+    if (!plusSettings.plusUpdateExpressiveBadge ||
+        plusSettings.plusUpdateTitlePill) {
       return _buildUpdateVersionLine(colorScheme);
     }
     final app = widget.appInMemory.app;
@@ -1072,7 +1147,7 @@ class _AppGridTileState extends State<AppGridTile>
       scaleDownFactor: 0.90,
       onTap: () {
         AppHaptics.selectionClick();
-        context.read<AppsProvider>().downloadAndInstallLatestApps([
+        context.read<AppsProvider>().startUpdates([
           widget.appInMemory.app.id,
         ], context);
       },
@@ -1712,9 +1787,7 @@ class _TileUpdateBadge extends StatelessWidget {
           );
           tap = () {
             AppHaptics.selectionClick();
-            context.read<AppsProvider>().downloadAndInstallLatestApps([
-              appId,
-            ], context);
+            context.read<AppsProvider>().startUpdates([appId], context);
           };
         }
 

@@ -8,6 +8,7 @@ import 'package:obtainium/utils/locale_utils.dart';
 import 'package:obtainium/core/logging/app_logger.dart';
 import 'package:obtainium/utils/app_id_utils.dart';
 import 'package:obtainium/models/settings_enums.dart';
+import 'package:obtainium/services/version_ordering.dart';
 import 'package:obtainium/services/privileged_ops_service.dart';
 import 'package:home_widget/home_widget.dart';
 // Manages state related to the list of Apps tracked by Obtainium,
@@ -1076,6 +1077,7 @@ class AppsProvider with ChangeNotifier {
     }
     if (viewSettingsProvider != null) viewSettings = viewSettingsProvider;
     logs = logsProvider ?? LogsProvider();
+    installedVersionCodeOf = (id) => apps[id]?.installedInfo?.versionCode;
     // Subscribe to changes in the app foreground status
     foregroundStream = FGBGEvents.instance.stream.asBroadcastStream();
     foregroundSubscription = foregroundStream?.listen((event) async {
@@ -1288,8 +1290,7 @@ class AppsProvider with ChangeNotifier {
         int? total,
         double? speedBytesPerSec,
       ]) {
-        int? prog =
-            (progress == null || progress.isNaN || progress.isInfinite)
+        int? prog = (progress == null || progress.isNaN || progress.isInfinite)
             ? null
             : progress.ceil();
         if (apps[app.id] != null) {

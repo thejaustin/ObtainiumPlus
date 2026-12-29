@@ -192,6 +192,12 @@ class AppsViewSettingsSection extends StatelessWidget {
               (s, v) => s.plusUpdateExpressiveBadge = v,
             ),
             (
+              Icons.label_outline_rounded,
+              'plusUpdateTitlePill',
+              (s) => s.plusUpdateTitlePill,
+              (s, v) => s.plusUpdateTitlePill = v,
+            ),
+            (
               Icons.crop_square_rounded,
               'plusIconRimBorder',
               (s) => s.plusIconRimBorder,
@@ -672,7 +678,9 @@ class AppsViewSettingsSection extends StatelessWidget {
     final isCardless = plusSettings.plusGridCardlessStyle;
     final showHalo = plusSettings.plusGridAmbientIconHalo;
     final showSource = plusSettings.plusGridShowSourceBadge;
-    final expressiveUpdate = plusSettings.plusUpdateExpressiveBadge;
+    final titlePill = plusSettings.plusUpdateTitlePill;
+    final expressiveUpdate =
+        plusSettings.plusUpdateExpressiveBadge && !titlePill;
     final showRibbon = plusSettings.plusCategoryAccentRibbon;
     final showPinnedBorder = plusSettings.plusPinnedBorderAccent;
     final showIconRim = plusSettings.plusIconRimBorder;
@@ -810,7 +818,7 @@ class AppsViewSettingsSection extends StatelessWidget {
                             ),
                             child: Icon(appIcon, size: 22, color: accentColor),
                           ),
-                          if (hasUpdate && !expressiveUpdate)
+                          if (hasUpdate && !expressiveUpdate && !titlePill)
                             Positioned(
                               right: -5,
                               bottom: -5,
@@ -836,12 +844,41 @@ class AppsViewSettingsSection extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                    Container(
+                      padding: hasUpdate && titlePill
+                          ? const EdgeInsets.fromLTRB(5, 2, 7, 2)
+                          : EdgeInsets.zero,
+                      decoration: hasUpdate && titlePill
+                          ? BoxDecoration(
+                              color: colorScheme.primary.withValues(
+                                alpha: 0.14,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                CardMetrics.pillRadius,
+                              ),
+                            )
+                          : null,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (hasUpdate && titlePill) ...[
+                            Icon(
+                              Icons.arrow_downward_rounded,
+                              size: 11,
+                              color: colorScheme.primary,
+                            ),
+                            const SizedBox(width: 2),
+                          ],
+                          Flexible(
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     if (viewSettings.displayShowVersion) ...[
@@ -864,7 +901,9 @@ class AppsViewSettingsSection extends StatelessWidget {
                               vertical: hasUpdate && expressiveUpdate ? 2.5 : 2,
                             ),
                             decoration: BoxDecoration(
-                              color: hasUpdate
+                              color: hasUpdate && titlePill
+                                  ? Colors.transparent
+                                  : hasUpdate
                                   ? (expressiveUpdate
                                         ? colorScheme.primary
                                         : colorScheme.primary.withValues(
@@ -879,7 +918,7 @@ class AppsViewSettingsSection extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                if (hasUpdate) ...[
+                                if (hasUpdate && !titlePill) ...[
                                   Icon(
                                     expressiveUpdate
                                         ? Icons.download_rounded

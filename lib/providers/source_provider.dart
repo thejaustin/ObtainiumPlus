@@ -7,6 +7,7 @@
 // ========================================================================
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:obtainium/utils/signing_cert_utils.dart';
 import 'package:obtainium/utils/release_notes_utils.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -510,6 +511,12 @@ class SourceProvider {
       );
     } else {
       additionalSettings.remove('assetSha256s');
+    }
+
+    if (apk.signerSha1s?.isNotEmpty == true) {
+      additionalSettings[sourceSignersKey] = apk.signerSha1s!.toList();
+    } else {
+      additionalSettings.remove(sourceSignersKey);
     }
 
     final settingsProvider = SettingsProvider();

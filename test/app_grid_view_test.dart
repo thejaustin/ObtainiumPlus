@@ -318,4 +318,83 @@ void main() {
       findsOneWidget,
     );
   });
+
+  group('update pill on title', () {
+    Future<void> pumpTile(
+      WidgetTester tester, {
+      required bool titlePill,
+      required bool hasUpdate,
+    }) async {
+      SharedPreferences.setMockInitialValues({'tactileFeedbackEnabled': false});
+      final prefs = await SharedPreferences.getInstance();
+      final plusSettings = PlusSettingsProvider();
+      await plusSettings.initializeSettings(prefs);
+      plusSettings
+        ..plusUpdateExpressiveBadge = true
+        ..plusUpdateTitlePill = titlePill;
+      final app = makeApp('app1', 'Bluetooth Volume Manager');
+      if (hasUpdate) app.app.latestVersion = '3.6.4-rc0';
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AppsProvider>.value(
+              value: _TestAppsProvider(),
+            ),
+            ChangeNotifierProvider<PlusSettingsProvider>.value(
+              value: plusSettings,
+            ),
+            ChangeNotifierProvider<ViewSettingsProvider>.value(
+              value: ViewSettingsProvider()..prefs = prefs,
+            ),
+            Provider<SourceProvider>.value(value: SourceProvider()),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: Center(
+                // A tile of the five-column phone grid.
+                child: SizedBox(
+                  width: 72,
+                  height: 80,
+                  child: AppGridTile(
+                    appInMemory: app,
+                    hasUpdate: hasUpdate,
+                    isSelected: false,
+                    onTap: () {},
+                    onLongPress: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+    }
+
+    final name = find.text('Bluetooth Volume Manager');
+    final arrow = find.byIcon(Icons.arrow_downward_rounded);
+
+    testWidgets('keeps the name readable on a tiny tile', (tester) async {
+      await pumpTile(tester, titlePill: true, hasUpdate: true);
+      expect(tester.getSize(name).height, greaterThanOrEqualTo(10));
+      expect(arrow, findsOneWidget);
+      expect(
+        tester.getTopLeft(arrow).dy,
+        closeTo(tester.getCenter(name).dy, 10),
+      );
+      expect(find.text('3.6.4-rc0'), findsNothing);
+    });
+
+    testWidgets('leaves apps without an update alone', (tester) async {
+      await pumpTile(tester, titlePill: true, hasUpdate: false);
+      expect(name, findsOneWidget);
+      expect(arrow, findsNothing);
+    });
+
+    testWidgets('off keeps the version pill', (tester) async {
+      await pumpTile(tester, titlePill: false, hasUpdate: true);
+      expect(find.text('3.6.4-rc0'), findsOneWidget);
+    });
+  });
 }

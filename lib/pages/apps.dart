@@ -62,6 +62,7 @@ import 'package:obtainium/components/category_editor_selector.dart';
 import 'package:obtainium/components/apps/category_sections.dart';
 import 'package:obtainium/models/app_in_memory.dart';
 import 'package:obtainium/components/ui_widgets.dart';
+import 'package:obtainium/utils/start_updates.dart';
 import 'package:obtainium/components/app_tile_skeleton.dart';
 
 class AppsPage extends StatefulWidget {
@@ -2439,7 +2440,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                                           action: SnackBarAction(
                                             label: tr('install'),
                                             onPressed: () {
-                                              ap.downloadAndInstallLatestApps([
+                                              ap.startUpdates([
                                                 newApp.app.id,
                                               ], context);
                                             },

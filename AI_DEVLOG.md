@@ -7,6 +7,25 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-29 (later) — Claude: "updates don't work" on Google Play mirror apps
+
+Checked on the phone with p38. Downloads from the mirror (`data.winudf.com`) and Shizuku installs both work: Harmonic 3.1.2 → 3.2.13 installed. Of the 13 mirror updates then on offer, 9 could never install:
+
+- **Older release** (Termux, MapComplete): version names like `release` or `googleplay.2026.10.09` can't be ordered, so they were offered. `resolveVersionOrdering` now compares the mirror's version code (in the APK file name) with the installed one first.
+- **Different signing key** (Key Mapper, DNSNet, Thor, blue music, Proton VPN, Lockdown Weather, Citizen, also Termux): installed from GitHub/F-Droid etc., mirror has another build. Now checked before downloading: the mirror API lists the signer's SHA-1 (`sign` in `version_list`), saved as `sourceSignerSha1s` and compared by `releaseSignerDiffers`. A single update asks (`DifferentSignerDialog`, with "try anyway" for rotated keys); a bulk update skips the app and says so; background updates skip it and log it. Needs one update check after installing before the signer is known. Not yet tried on the phone.
+- **Silent failures:** 20 update buttons (tiles, swipe, menus, dashboard, command centre) called `downloadAndInstallLatestApps` without handling errors. They now use `startUpdates` (`lib/utils/start_updates.dart`). Use it for any new update button.
+- Onboarding has a "Confirmations" page (`SettingsProvider.fewerPrompts`): mirror, track-only and bulk-update prompts. Default is still to ask.
+- `Session was abandoned` entries from Obtainium+ in `dumpsys package installs` are the pre-approval probe, not a failed install.
+- Dev build `dev-959` (331ef6813) was downloaded and verified (signer, SHA-256) but not installed; it lacks these fixes. Rollback APK for p38: `~/downloads/ObtainiumPlus/rollback-1.7.5-p38-installed.apk`.
+- Emulator Smoke fails on dev builds only because it looks for `app-x86_64-release.apk`; dev assets are named `Obtainium-Plus-Dev-x86_64-release.apk`.
+- Upstream candidates not ported: `android_package_installer` at `adb9656` (#3538, session leaks), #3571.
+- New grid option `plusUpdateTitlePill` ("Update pill on title"): slim pill around the name instead of the version pill, which hid the app name on 80dp tiles. On by default (user request); not yet looked at on the phone.
+- Full suite 1,085 passed, analyze 0 errors on this code.
+- Issue replies posted for #341, #342, #381, #216 and #339. #330 waits until #486 is released.
+- Next: new dev build with these fixes, install over p38, check saved logins, then merge #486.
+
+---
+
 ## 2026-12-29 — Claude: Press squeeze slider and merge of origin/main
 
 **Where we left off** (branch `feat/upstream-deps-m3e-2026-12`, pushed as a feature branch, no PR yet):
