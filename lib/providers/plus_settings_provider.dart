@@ -937,6 +937,11 @@ class PlusSettingsProvider with ChangeNotifier {
       _getBool('plusUpdateTitlePill', defaultValue: true);
   set plusUpdateTitlePill(bool val) => _setBool('plusUpdateTitlePill', val);
 
+  /// How many lines an app's name may use in the grid and the list.
+  int get plusAppNameLines =>
+      _getInt('plusAppNameLines', defaultValue: 2).clamp(1, 3);
+  set plusAppNameLines(int val) => _setInt('plusAppNameLines', val.clamp(1, 3));
+
   /// Add a subtle rim border to app icons so icons with transparent or white
   /// backgrounds don't dissolve into the card background.
   bool get plusIconRimBorder =>

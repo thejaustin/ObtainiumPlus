@@ -1485,6 +1485,8 @@
     "plusCategoryAccentRibbonDescription": "הצגת סרט צבע עדין בקצה הכרטיסים בהתאם לקטגוריה שהוקצתה להם",
     "plusUpdateTitlePill": "Update pill on title",
     "plusUpdateTitlePillDescription": "In the grid, keep icons clean and show updates as a slim pill around the app's name. Tap the pill to update.",
+    "plusAppNameLines": "App name lines",
+    "plusAppNameLinesDescription": "How many lines a long app name can use before it is cut off",
     "plusUpdateExpressiveBadge": "תגית עדכון אקספרסיבית",
     "plusUpdateExpressiveBadgeDescription": "החלפת לחצן העדכון העגול בתגית גרסה אקספרסיבית (למשל ↓ 2.4.0)",
     "plusIconRimBorder": "מסגרת לסמלים",

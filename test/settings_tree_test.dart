@@ -100,6 +100,7 @@ void main() {
     'plusCategoryAccentRibbon': tr('plusCategoryAccentRibbon'),
     'plusUpdateExpressiveBadge': tr('plusUpdateExpressiveBadge'),
     'plusUpdateTitlePill': tr('plusUpdateTitlePill'),
+    'plusAppNameLines': tr('plusAppNameLines'),
     'plusIconRimBorder': tr('plusIconRimBorder'),
     'plusEnableModernAppListTile': tr('plusEnableModernAppListTile'),
     'groupByCategory': tr('groupByCategory'),

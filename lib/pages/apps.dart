@@ -880,11 +880,11 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                   childCount: 12,
                   addRepaintBoundaries: false,
                 ),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columnCount,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: GridMetrics.childAspectRatio(
+                gridDelegate: AppGridDelegate.of(
+                  context,
+                  columnCount: columnCount,
+                  titleLines: plusSettings.plusAppNameLines,
+                  aspectRatio: GridMetrics.childAspectRatio(
                     columnCount: columnCount,
                     hasExtraDetails:
                         viewSettings.displayShowVersion ||

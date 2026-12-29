@@ -7,6 +7,25 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-29 (09:00) — Claude: dev-961 tested on the phone
+
+dev-961 (46bbc045b, head of PR #486) installed over p38 on the main app. The dev release tag points at main; the CI run shows the real commit.
+
+- Kept after the upgrade: 166 apps, GitHub token status "Configured". `flutter_secure_storage` is 10.3.4 on both sides, so its data did not migrate.
+- Updates offered went 16 -> 13; Termux is no longer offered.
+- Signing-key dialog appears for DNSNet (after one update check), "Don't install" closes it. "Try anyway" and bulk skip not tried.
+- Press squeeze slider: drag 50% -> 75%, kept after restart, reset works. Settings put back to Standard.
+- No entries in the crash log.
+- Title pill cut long names (Proton VPN and Proton Drive both read "Proton ..."). Fixed with `plusAppNameLines` (Settings > Home, 1-3, default 2) for grid and list. `AppGridDelegate` makes small tiles taller by the extra lines; `_TileName` shrinks text to 85% at most so a word isn't split. Checked on the phone in the debug app, grid and list, 5 columns.
+- Real update: bunnylock 2.1.0 -> 2.2.2 from GitHub with dev-961, about a minute on a hot phone. Importing a small JSON works too.
+- Full suite 1,095 passed; after a last one-line pill tweak only the grid and settings tests were re-run (74 passed).
+- Local debug APKs land in `~/build/app/outputs/flutter-apk/`, and `flutter build` wrongly says it produced none (global Gradle init script). `~/shizuku-build/app` is Hexodus's.
+- Backup (166 apps, 122 settings, no tokens): `/storage/emulated/0/Documents/Obtainium-backups/`. That is now the app's export folder; auto-export is off.
+- Not tested: background check, widget, 3 name lines, large text and category sections on the phone.
+- Next: owner's OK to merge #486 (starts a release), then post the #330 reply.
+
+---
+
 ## 2026-12-29 (later) — Claude: "updates don't work" on Google Play mirror apps
 
 Checked on the phone with p38. Downloads from the mirror (`data.winudf.com`) and Shizuku installs both work: Harmonic 3.1.2 → 3.2.13 installed. Of the 13 mirror updates then on offer, 9 could never install:

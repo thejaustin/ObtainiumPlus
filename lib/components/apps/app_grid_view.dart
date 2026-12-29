@@ -327,11 +327,11 @@ class _AppGridViewState extends State<AppGridView> {
       return i < 0 ? null : i;
     }
 
-    final gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: columnCount,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: aspectRatio,
+    final gridDelegate = AppGridDelegate.of(
+      context,
+      columnCount: columnCount,
+      aspectRatio: aspectRatio,
+      titleLines: plusSettings.plusAppNameLines,
     );
 
     // If no pinned apps exist, render standard clean grid

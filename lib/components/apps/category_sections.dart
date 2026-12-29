@@ -264,11 +264,11 @@ class CategorySections extends StatelessWidget {
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         sliver: SliverGrid(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columnCount,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: aspectRatio,
+          gridDelegate: AppGridDelegate.of(
+            context,
+            columnCount: columnCount,
+            aspectRatio: aspectRatio,
+            titleLines: plusSettings.plusAppNameLines,
           ),
           delegate: SliverChildBuilderDelegate(
             (context, appIndex) {

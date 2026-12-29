@@ -7,6 +7,7 @@
 - **Button style** — choose Standard, press morph or Material UI buttons in Settings → Theme
 - **Press squeeze** — with press morph selected, a slider sets how far button corners tighten while pressed
 - **Cleaner app grid** — icons stay clear, and updates show as a slim, tappable pill around the app's name. Turn off "Update pill on title" in Settings → Home for the old look
+- **Longer app names** — names in the grid and list can now use up to three lines, so similar apps like Proton VPN and Proton Drive are easy to tell apart. Set it with "App name lines" in Settings → Home
 - **Confirmations** — setup now asks whether you want to confirm mirror downloads, track-only apps and Update all, or see fewer pop-ups
 
 ### 🛠️ Fixes

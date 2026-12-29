@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
@@ -135,12 +136,23 @@ class _AppGridTileState extends State<AppGridTile>
 
             final double availableWidth =
                 constraints.maxWidth - (isCardless ? 8.0 : 16.0);
-            final bool isCompactTile = constraints.maxHeight < 128;
+            // Height without the room added for extra name lines, so those
+            // lines never change the icon size or the tile's layout.
+            final double nameExtra = AppGridDelegate.extraHeight(
+              plusSettings.plusAppNameLines,
+              AppGridDelegate.lineHeightOf(context),
+            );
+            final bool isCompactTile =
+                constraints.maxHeight <
+                AppGridDelegate.compactHeight + nameExtra;
+            final double baseHeight = isCompactTile
+                ? constraints.maxHeight - nameExtra
+                : constraints.maxHeight;
 
             // Adaptive icon sizing: launcher style (cardless) gives prominent icon presence
             // similar to Hail and One UI Home; carded style reserves room for card padding & pills.
             final double maxIconFromHeight =
-                (constraints.maxHeight *
+                (baseHeight *
                         (isCardless ? 0.54 : (isCompactTile ? 0.35 : 0.38)))
                     .clamp(24.0, 68.0);
             final double iconSize = isHorizontal
@@ -463,7 +475,7 @@ class _AppGridTileState extends State<AppGridTile>
                                     plusSettings,
                                     viewSettings,
                                     cardColor,
-                                    constraints.maxHeight,
+                                    baseHeight,
                                     isCardless,
                                   ),
                           ),
@@ -623,20 +635,12 @@ class _AppGridTileState extends State<AppGridTile>
                 isCardless: isCardless,
               ),
               SizedBox(height: isCompactTile ? 3 : 5),
-              // App name: 1 line on compact square tiles, up to 2 lines on standard square tiles
               Flexible(
                 child: _withUpdatePill(
                   plusSettings,
-                  Text(
+                  _TileName(
                     widget.appInMemory.name,
-                    maxLines:
-                        (isCompactTile ||
-                            isDownloading ||
-                            _showsTitlePill(plusSettings))
-                        ? 1
-                        : 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: isDownloading ? 1 : plusSettings.plusAppNameLines,
                     style: TextStyle(
                       fontSize: isUltraCompactTile
                           ? 10.5
@@ -744,7 +748,7 @@ class _AppGridTileState extends State<AppGridTile>
                 plusSettings,
                 Text(
                   widget.appInMemory.name,
-                  maxLines: 1,
+                  maxLines: plusSettings.plusAppNameLines,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
@@ -1046,10 +1050,11 @@ class _AppGridTileState extends State<AppGridTile>
           ], context);
         },
         child: Container(
-          padding: const EdgeInsets.fromLTRB(5, 2, 7, 2),
+          padding: const EdgeInsets.fromLTRB(4, 2, 5, 2),
           decoration: BoxDecoration(
             color: accent.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(CardMetrics.pillRadius),
+            // Still a full pill on one line; keeps two lines clear of it.
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1058,10 +1063,10 @@ class _AppGridTileState extends State<AppGridTile>
                 widget.isAmbiguous
                     ? Icons.help_outline_rounded
                     : Icons.arrow_downward_rounded,
-                size: 11,
+                size: 10,
                 color: accent,
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: 1),
               Flexible(child: title),
             ],
           ),
@@ -1829,6 +1834,59 @@ class _TileUpdateBadge extends StatelessWidget {
             ),
           ),
         );
+      },
+    );
+  }
+}
+
+/// An app's name on a grid tile. Shrinks slightly when that keeps its longest
+/// word whole, instead of breaking the word across two lines.
+class _TileName extends StatelessWidget {
+  const _TileName(this.name, {required this.maxLines, required this.style});
+
+  final String name;
+  final int maxLines;
+  final TextStyle style;
+
+  static const double _minScale = 0.85;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget text(int lines, double scale) => Text(
+      name,
+      maxLines: lines,
+      textAlign: TextAlign.center,
+      // Hug the wrapped lines, so the pill's arrow stays next to them.
+      textWidthBasis: TextWidthBasis.longestLine,
+      overflow: TextOverflow.ellipsis,
+      style: scale == 1
+          ? style
+          : style.copyWith(fontSize: style.fontSize! * scale),
+    );
+    if (maxLines == 1) return text(1, 1);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final effective = DefaultTextStyle.of(context).style.merge(style);
+        double widthOf(String word) {
+          final painter = TextPainter(
+            text: TextSpan(text: word, style: effective),
+            textDirection: ui.TextDirection.ltr,
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          final w = painter.width;
+          painter.dispose();
+          return w;
+        }
+
+        final words = name.trim().split(RegExp(r'\s+')).map(widthOf).toList();
+        final longest = words.reduce(math.max);
+        // A hair under the exact fit, so rounding can't break the word.
+        final scale = longest <= width ? 1.0 : width / longest * 0.99;
+        if (scale >= _minScale) return text(maxLines, scale);
+        // Even shrunk, the first word would be cut in two: end it with "…".
+        return text(words.first * _minScale > width ? 1 : maxLines, _minScale);
       },
     );
   }

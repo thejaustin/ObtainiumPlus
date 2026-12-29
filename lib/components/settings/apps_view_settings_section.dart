@@ -257,6 +257,24 @@ class AppsViewSettingsSection extends StatelessWidget {
           embedded: true,
           settings: tileStyleItems,
         ),
+      if (plusFeaturesEnabled &&
+          _matches(
+            tr('plusAppNameLines'),
+            desc: tr('plusAppNameLinesDescription'),
+          ))
+        SettingsSliderTile(
+          icon: Icons.wrap_text_rounded,
+          title: tr('plusAppNameLines'),
+          subtitle: tr('plusAppNameLinesDescription'),
+          value: plusSettings.plusAppNameLines.toDouble(),
+          defaultValue: 2,
+          min: 1,
+          max: 3,
+          divisions: 2,
+          labelBuilder: (v) => '${v.round()}',
+          onChanged: (v) =>
+              onSetState(() => plusSettings.plusAppNameLines = v.round()),
+        ),
       if (_matches(tr('showAuthor'), desc: tr('showAuthorDescription')) ||
           _matches(tr('showVersion'), desc: tr('showVersionDescription')) ||
           _matches(tr('showDate'), desc: tr('showDateDescription')))
@@ -708,251 +726,272 @@ class AppsViewSettingsSection extends StatelessWidget {
               width: hasUpdate || (isPinned && showPinnedBorder) ? 1.5 : 1.0,
             );
 
-      return AspectRatio(
-        aspectRatio: isSquare ? 1.0 : 0.85,
-        child: AnimatedContainer(
-          duration: tileAnimDuration,
-          curve: AppConstants.expressiveStandard,
-          decoration: ShapeDecoration(
-            color: tileCardless
-                ? Colors.transparent
-                : hasUpdate
-                ? colorScheme.primaryContainer.withValues(alpha: 0.28)
-                : isPinned
-                ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.85)
-                : colorScheme.surfaceContainerLow,
-            shape: CardMetrics.shape(
-              radius,
-              expressive: plusSettings.plusEnableMaterialExpressive,
-              side: borderSide,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            children: [
-              if (showRibbon)
-                Positioned(
-                  top: 0,
-                  left: 16,
-                  right: 16,
-                  child: Container(
-                    height: 3.5,
-                    decoration: BoxDecoration(
-                      color: accentColor,
-                      borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(4),
-                      ),
-                    ),
-                  ),
-                ),
-              if (isPinned)
-                Positioned(
-                  top: 6,
-                  left: 6,
-                  child: Container(
-                    padding: const EdgeInsets.all(3.5),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(
-                        alpha: 0.85,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.push_pin_rounded,
-                      size: 10,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8.0,
-                  vertical: 8.0,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 46,
-                      height: 46,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.center,
-                        children: [
-                          if (showHalo)
-                            Positioned(
-                              width: 60,
-                              height: 60,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      accentColor.withValues(
-                                        alpha: isDark ? 0.30 : 0.20,
-                                      ),
-                                      accentColor.withValues(alpha: 0.0),
-                                    ],
-                                    stops: const [0.15, 1.0],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: ShapeDecoration(
-                              color: accentColor.withValues(alpha: 0.16),
-                              shape: CardMetrics.shape(
-                                itemRadius,
-                                expressive:
-                                    plusSettings.plusEnableMaterialExpressive,
-                                side: showIconRim
-                                    ? BorderSide(
-                                        color: colorScheme.outlineVariant
-                                            .withValues(alpha: 0.55),
-                                        width: 1.0,
-                                      )
-                                    : BorderSide.none,
-                              ),
-                            ),
-                            child: Icon(appIcon, size: 22, color: accentColor),
-                          ),
-                          if (hasUpdate && !expressiveUpdate && !titlePill)
-                            Positioned(
-                              right: -5,
-                              bottom: -5,
-                              child: Container(
-                                width: 20,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: colorScheme.primary,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: colorScheme.surface,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Icon(
-                                  Icons.download_rounded,
-                                  size: 11,
-                                  color: colorScheme.onPrimary,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: hasUpdate && titlePill
-                          ? const EdgeInsets.fromLTRB(5, 2, 7, 2)
-                          : EdgeInsets.zero,
-                      decoration: hasUpdate && titlePill
-                          ? BoxDecoration(
-                              color: colorScheme.primary.withValues(
-                                alpha: 0.14,
-                              ),
-                              borderRadius: BorderRadius.circular(
-                                CardMetrics.pillRadius,
-                              ),
-                            )
-                          : null,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (hasUpdate && titlePill) ...[
-                            Icon(
-                              Icons.arrow_downward_rounded,
-                              size: 11,
-                              color: colorScheme.primary,
-                            ),
-                            const SizedBox(width: 2),
-                          ],
-                          Flexible(
-                            child: Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (viewSettings.displayShowVersion) ...[
-                      const SizedBox(height: 4),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (!hasUpdate && showSource) ...[
-                            Icon(
-                              Icons.terminal_rounded,
-                              size: 10,
-                              color: colorScheme.primary.withValues(alpha: 0.8),
-                            ),
-                            const SizedBox(width: 3),
-                          ],
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: hasUpdate && expressiveUpdate ? 8 : 6,
-                              vertical: hasUpdate && expressiveUpdate ? 2.5 : 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: hasUpdate && titlePill
-                                  ? Colors.transparent
-                                  : hasUpdate
-                                  ? (expressiveUpdate
-                                        ? colorScheme.primary
-                                        : colorScheme.primary.withValues(
-                                            alpha: 0.14,
-                                          ))
-                                  : colorScheme.surfaceContainerHighest
-                                        .withValues(alpha: 0.7),
-                              borderRadius: BorderRadius.circular(
-                                CardMetrics.pillRadius,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (hasUpdate && !titlePill) ...[
-                                  Icon(
-                                    expressiveUpdate
-                                        ? Icons.download_rounded
-                                        : Icons.arrow_upward_rounded,
-                                    size: 9,
-                                    color: expressiveUpdate
-                                        ? colorScheme.onPrimary
-                                        : colorScheme.primary,
-                                  ),
-                                  const SizedBox(width: 2),
-                                ],
-                                Text(
-                                  version,
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w700,
-                                    fontFamily: 'monospace',
-                                    color: hasUpdate
-                                        ? (expressiveUpdate
-                                              ? colorScheme.onPrimary
-                                              : colorScheme.primary)
-                                        : colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
+      // Taller by the extra name lines, like the real tiles.
+      final nameLine =
+          MediaQuery.textScalerOf(
+            context,
+          ).scale(Theme.of(context).textTheme.labelMedium?.fontSize ?? 12) *
+          1.4;
+      return LayoutBuilder(
+        builder: (context, constraints) => SizedBox(
+          height:
+              constraints.maxWidth / (isSquare ? 1.0 : 0.85) +
+              (plusSettings.plusAppNameLines - 1) * nameLine,
+          child: AnimatedContainer(
+            duration: tileAnimDuration,
+            curve: AppConstants.expressiveStandard,
+            decoration: ShapeDecoration(
+              color: tileCardless
+                  ? Colors.transparent
+                  : hasUpdate
+                  ? colorScheme.primaryContainer.withValues(alpha: 0.28)
+                  : isPinned
+                  ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.85)
+                  : colorScheme.surfaceContainerLow,
+              shape: CardMetrics.shape(
+                radius,
+                expressive: plusSettings.plusEnableMaterialExpressive,
+                side: borderSide,
               ),
-            ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                if (showRibbon)
+                  Positioned(
+                    top: 0,
+                    left: 16,
+                    right: 16,
+                    child: Container(
+                      height: 3.5,
+                      decoration: BoxDecoration(
+                        color: accentColor,
+                        borderRadius: const BorderRadius.vertical(
+                          bottom: Radius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (isPinned)
+                  Positioned(
+                    top: 6,
+                    left: 6,
+                    child: Container(
+                      padding: const EdgeInsets.all(3.5),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer.withValues(
+                          alpha: 0.85,
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.push_pin_rounded,
+                        size: 10,
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8.0,
+                    vertical: 8.0,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 46,
+                        height: 46,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            if (showHalo)
+                              Positioned(
+                                width: 60,
+                                height: 60,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: RadialGradient(
+                                      colors: [
+                                        accentColor.withValues(
+                                          alpha: isDark ? 0.30 : 0.20,
+                                        ),
+                                        accentColor.withValues(alpha: 0.0),
+                                      ],
+                                      stops: const [0.15, 1.0],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: ShapeDecoration(
+                                color: accentColor.withValues(alpha: 0.16),
+                                shape: CardMetrics.shape(
+                                  itemRadius,
+                                  expressive:
+                                      plusSettings.plusEnableMaterialExpressive,
+                                  side: showIconRim
+                                      ? BorderSide(
+                                          color: colorScheme.outlineVariant
+                                              .withValues(alpha: 0.55),
+                                          width: 1.0,
+                                        )
+                                      : BorderSide.none,
+                                ),
+                              ),
+                              child: Icon(
+                                appIcon,
+                                size: 22,
+                                color: accentColor,
+                              ),
+                            ),
+                            if (hasUpdate && !expressiveUpdate && !titlePill)
+                              Positioned(
+                                right: -5,
+                                bottom: -5,
+                                child: Container(
+                                  width: 20,
+                                  height: 20,
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.primary,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: colorScheme.surface,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.download_rounded,
+                                    size: 11,
+                                    color: colorScheme.onPrimary,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: hasUpdate && titlePill
+                            ? const EdgeInsets.fromLTRB(5, 2, 7, 2)
+                            : EdgeInsets.zero,
+                        decoration: hasUpdate && titlePill
+                            ? BoxDecoration(
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.14,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  CardMetrics.pillRadius,
+                                ),
+                              )
+                            : null,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (hasUpdate && titlePill) ...[
+                              Icon(
+                                Icons.arrow_downward_rounded,
+                                size: 11,
+                                color: colorScheme.primary,
+                              ),
+                              const SizedBox(width: 2),
+                            ],
+                            Flexible(
+                              child: Text(
+                                name,
+                                maxLines: plusSettings.plusAppNameLines,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (viewSettings.displayShowVersion) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (!hasUpdate && showSource) ...[
+                              Icon(
+                                Icons.terminal_rounded,
+                                size: 10,
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.8,
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                            ],
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: hasUpdate && expressiveUpdate
+                                    ? 8
+                                    : 6,
+                                vertical: hasUpdate && expressiveUpdate
+                                    ? 2.5
+                                    : 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: hasUpdate && titlePill
+                                    ? Colors.transparent
+                                    : hasUpdate
+                                    ? (expressiveUpdate
+                                          ? colorScheme.primary
+                                          : colorScheme.primary.withValues(
+                                              alpha: 0.14,
+                                            ))
+                                    : colorScheme.surfaceContainerHighest
+                                          .withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(
+                                  CardMetrics.pillRadius,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (hasUpdate && !titlePill) ...[
+                                    Icon(
+                                      expressiveUpdate
+                                          ? Icons.download_rounded
+                                          : Icons.arrow_upward_rounded,
+                                      size: 9,
+                                      color: expressiveUpdate
+                                          ? colorScheme.onPrimary
+                                          : colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: 2),
+                                  ],
+                                  Text(
+                                    version,
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                      fontFamily: 'monospace',
+                                      color: hasUpdate
+                                          ? (expressiveUpdate
+                                                ? colorScheme.onPrimary
+                                                : colorScheme.primary)
+                                          : colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );

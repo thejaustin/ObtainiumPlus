@@ -1496,6 +1496,8 @@
     "plusCategoryAccentRibbonDescription": "Show a subtle color ribbon on the edge of cards matching their assigned category",
     "plusUpdateTitlePill": "Update pill on title",
     "plusUpdateTitlePillDescription": "In the grid, keep icons clean and show updates as a slim pill around the app's name. Tap the pill to update.",
+    "plusAppNameLines": "App name lines",
+    "plusAppNameLinesDescription": "How many lines a long app name can use before it is cut off",
     "plusUpdateExpressiveBadge": "Expressive Update Pill",
     "plusUpdateExpressiveBadgeDescription": "Replace the circular update button with an expressive version pill (e.g. ↓ 2.4.0)",
     "plusIconRimBorder": "Icon Rim Border",

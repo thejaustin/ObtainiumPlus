@@ -812,7 +812,7 @@ class _AppListTileState extends State<AppListTile>
                                   Expanded(
                                     child: Text(
                                       appInMemory.name,
-                                      maxLines: 1,
+                                      maxLines: plusSettings.plusAppNameLines,
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleMedium
