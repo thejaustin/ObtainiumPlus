@@ -922,6 +922,9 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
     // Translucent surfaces only read well with blur behind them, so the
     // Visual Lab "blur off" option also makes the bars opaque.
     final enableGlass = blurEnabled;
+    // Shadow, clip and fill share one shape, so the floating bar follows the
+    // corner settings everywhere instead of only at its clip.
+    final shapes = AppShapes.of(context);
 
     final Widget bar = isFloating
         ? RepaintBoundary(
@@ -935,11 +938,9 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     if (!merged && settingsRow != null) settingsRow,
                     // Shadows outside ClipRRect so they aren't clipped.
                     DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: AppShapes.of(
-                          context,
-                        ).borderRadiusOf(ShapeRole.card),
-                        boxShadow: [
+                      decoration: ShapeDecoration(
+                        shape: shapes.borderOf(ShapeRole.card),
+                        shadows: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.06),
                             blurRadius: 36,
@@ -963,10 +964,10 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             ),
                         ],
                       ),
-                      child: ClipRRect(
-                        borderRadius: AppShapes.of(
-                          context,
-                        ).borderRadiusOf(ShapeRole.card),
+                      child: ClipPath(
+                        clipper: ShapeBorderClipper(
+                          shape: shapes.borderOf(ShapeRole.card),
+                        ),
                         child: ConditionalBlur(
                           enabled: blurEnabled,
                           sigma: sigmaFor(20),
@@ -974,9 +975,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             decoration: ShapeDecoration(
                               color: colorScheme.surfaceContainerHigh
                                   .withValues(alpha: enableGlass ? 0.72 : 1.0),
-                              shape: CardMetrics.shape(
-                                32,
-                                expressive: isM3E,
+                              shape: shapes.borderOf(
+                                ShapeRole.card,
                                 side: BorderSide(
                                   color: enableGlass
                                       ? colorScheme.primary.withValues(

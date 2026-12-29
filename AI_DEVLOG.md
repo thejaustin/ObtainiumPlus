@@ -7,6 +7,22 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-29 (evening) — Claude: slow start (black screen), floating nav bar
+
+**Open, first after /clear: the app shows a black screen for 6-16 s on a cold start.** #486 must not merge before this is understood.
+- Reproduced on the main screen (dev-963, 166 apps, phone at 45C). The main thread runs at 100% CPU before the first frame, about 4.5-10 s, right after "FlutterSecureStorage: EncryptedSharedPreferences initialization failed ... bad base-64" and before BackgroundFetch.configure. A second freeze of 1-2 s follows.
+- Ruled out: the headless registration and longer app names (dev-961 is as slow, 10-13 s against 8-14 s), `App.fromJson` for all 166 apps (0.2 s in a test on the backup), uncompiled Java code (`cmd package compile -m speed`, no gain), missing-translation logging.
+- Not known: whether released p38 is as slow. It was not installed, because the backup holds no tokens and the bad base-64 error may concern saved logins. Ask the owner whether the GitHub token still says "Configured".
+- Next: import `/storage/emulated/0/Documents/Obtainium-backups/` into the separate debug app and take a CPU profile through the Dart VM service. The owner wants to do this one after /clear; it needs the main screen.
+
+**Background checks:** the fix is pushed (`33db302c2`, dev-963 installed, full suite passed in CI) but not proven on the phone. Android blocks the job while thermal status is 2 or more. Never `am kill` the app while the owner may be using it: that closed it on them once.
+
+**Floating nav bar:** fill was fixed at radius 32 and the pill at 18, only the clip followed the setting. All now use `AppShapes`; the pill is concentric (`PlusFloatingNavBar.pillRadius`). Brought over from Shizuku+: icons without a label centred (656b66787), height from the real label line height (7836baa2b), one label scale that fits the narrowest tab (6e6cc04ba), one screen reader stop per tab. The Settings page's own bottom bar gets its indicator shape from `applyAppShapes`. Not brought over: editing the bar in place (99fd25e21) and the bar styles. Tests: `test/plus_floating_nav_bar_test.dart`. Not looked at on the phone; no build has it yet.
+
+Then still to do: widget, large text and 3 name lines on the phone, the #486 merge, the #330 reply.
+
+---
+
 ## 2026-12-29 (16:45) — Claude: background checks do nothing while the app is closed
 
 - `BackgroundFetch.registerHeadlessTask` was missing from `main()`. It is missing on main (p38) too, so released builds are affected; history points at the upstream 1.6.10 merge (`21ff96eaa`). The foreground-service mode has its own callback.

@@ -168,6 +168,9 @@ ThemeData applyAppShapes(
       ...base.extensions.values.where((e) => e is! AppShapes),
       shapes,
     ],
+    navigationBarTheme: base.navigationBarTheme.copyWith(
+      indicatorShape: shapes.borderOf(ShapeRole.pill),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: _shaped(base.filledButtonTheme.style, button, pressed),
     ),
