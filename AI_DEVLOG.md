@@ -19,7 +19,8 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 - Next: build and try it on the phone (slider, dependency upgrades, saved credentials), then a PR to main.
 - Later that night, after Termux crashed: PR #486 is open. The saved review (`~/work/reviews/2026-12-29-obtainiumplus.md`) was right that press morph never ran in the app, because `applyAppShapes` replaced the shape; fixed with `pressedButtonScale`, and Standard is now the default.
 - Onboarding: introduction_screen 5 gives no Flutter Material/Scaffold, so list tiles broke and snackbars showed underneath; fixed, with a test that visits every page.
-- A debug build of `81d1b95dc` opened on the phone without crashing. It predates both fixes, so morph, slider and onboarding still need a phone check, and saved logins need a release-signed build over p38.
+- Checked on the phone with a debug build of `1735f48ac`: setup pages open without crashing, and a held button visibly tightens its corners. The full test suite passed (1,073). Saved login entries survived a debug-over-debug update.
+- Next: signed dev pre-release from `feature/deps-m3e-2026-12` (a `feature/` branch publishes a pre-release and leaves `main` alone; never dispatch `build-apk.yml` from another branch without `beta`, it can bump `main`). Install it over p38 and check saved logins before merging #486.
 - Local SDK is now `~/flutter` (3.47.7, Dart 3.13.5) via `~/.local/bin/flutter`. CLAUDE.md and `~/bin350/flutter` still point at the missing `~/flutter-3.50.1`.
 
 ---
