@@ -52,6 +52,14 @@ void main() {
     }
   });
 
+  test('depth only applies in pressMorph, where its slider is shown', () {
+    final style = pick(0)!(
+      build(mode: ButtonStyleMode.expressiveWidgets, depth: 0.9),
+    );
+    final pressed = shape(style, {WidgetState.pressed});
+    expect(pressed.borderRadius, BorderRadius.circular(12));
+  });
+
   test('morph animates: the midpoint lies between rest and pressed', () {
     final style = build().filledButtonTheme.style;
     final rest = shape(style, {});

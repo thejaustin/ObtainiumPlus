@@ -72,7 +72,14 @@ class ThemeBuilder {
     final morph =
         plusEnableMaterialExpressive &&
             buttonStyleMode != ButtonStyleMode.standard
-        ? _ButtonMorph(animated: animateButtons, depth: buttonMorphDepth)
+        ? _ButtonMorph(
+            animated: animateButtons,
+            // The depth slider only shows for pressMorph; a hidden value
+            // must not change the other mode.
+            depth: buttonStyleMode == ButtonStyleMode.pressMorph
+                ? buttonMorphDepth
+                : 0.5,
+          )
         : null;
     return ThemeData(
       useMaterial3: true,
