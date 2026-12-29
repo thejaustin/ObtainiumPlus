@@ -5,6 +5,7 @@
 ### ✨ Features
 
 - **Button style** — choose Standard, press morph or Material UI buttons in Settings → Theme
+- **Press squeeze** — with press morph selected, a slider sets how far button corners tighten while pressed
 
 ---
 

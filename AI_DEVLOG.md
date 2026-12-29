@@ -7,6 +7,19 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-29 — Claude: Press squeeze slider and merge of origin/main
+
+**Where we left off** (branch `feat/upstream-deps-m3e-2026-12`, local only, not pushed):
+
+- Committed the "Press squeeze" slider (`plusButtonMorphDepth`) as `3650ba1e0`; fixed a compile error in its new shape test.
+- Merged origin/main (p38) as `5b7aa335f`; the only conflict was the import block of `lib/pages/system_updates.dart`.
+- After the merge: `analyze-live.sh` 0 errors (4 warnings); button shape test 5/5.
+- **Still to run** (skipped, phone too hot): `translation_shape_test`, `settings_page_test`, `app_variant_service_test`, `asset_sha256_test`, `play_store_mirror_service_test`. The first two passed before the merge (2/2, 63/63).
+- Not checked on a device; no APK built.
+- Local SDK is now `~/flutter` (3.47.7, Dart 3.13.5) via `~/.local/bin/flutter`. CLAUDE.md and `~/bin350/flutter` still point at the missing `~/flutter-3.50.1`.
+
+---
+
 ## 2026-11-20 — Antigravity: Workflow Review, ShizukuPlus Insights & Crash Sweep
 
 - **Workflow & Branch Analysis**:
