@@ -16,6 +16,7 @@ import 'package:obtainium/pages/settings_subpage.dart';
 import 'package:obtainium/pages/onboarding.dart';
 import 'package:obtainium/utils/theme_builder.dart';
 import 'package:obtainium/providers/apps_provider.dart';
+import 'package:obtainium/providers/auth_provider.dart';
 import 'package:obtainium/providers/behavior_settings_provider.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/providers/settings_provider.dart';
@@ -85,6 +86,7 @@ void main() {
             create: (_) => AppsProvider(),
             lazy: true,
           ),
+          ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
         ],
         child: Builder(
           builder: (context) => MaterialApp(
@@ -411,6 +413,46 @@ void main() {
     }
     expect(tester.takeException(), isNull);
     expect(find.byType(OnboardingPage), findsOneWidget);
+  }, timeout: const Timeout(Duration(minutes: 1)));
+
+  // introduction_screen 5 no longer supplies a Flutter Material/Scaffold, so
+  // tiles and snackbars broke on pages the test above never reaches.
+  testWidgets('every onboarding page builds', (tester) async {
+    late Widget app;
+    await tester.runAsync(() async {
+      await EasyLocalization.ensureInitialized();
+      app = await buildSettingsApp(0, home: OnboardingPage(onDone: () {}));
+    });
+    await tester.pumpWidget(app);
+    for (var i = 0; i < 40 && !tester.any(find.byType(PageView)); i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final controller = tester
+        .widget<PageView>(find.byType(PageView))
+        .controller!;
+    var sawSwitch = false;
+    var page = 0;
+    while (true) {
+      controller.jumpToPage(page);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull, reason: 'page ${page + 1}');
+      sawSwitch |= tester.any(find.byType(SwitchListTile));
+      if (controller.position.pixels >= controller.position.maxScrollExtent) {
+        break;
+      }
+      page++;
+    }
+    expect(page, greaterThanOrEqualTo(4));
+    expect(sawSwitch, isTrue);
+    expect(
+      find.ancestor(of: find.byType(PageView), matching: find.byType(Scaffold)),
+      findsWidgets,
+      reason: 'snackbars need a Flutter Scaffold on this route',
+    );
   }, timeout: const Timeout(Duration(minutes: 1)));
 
   testWidgets('settings page survives corrupted preference types', (
