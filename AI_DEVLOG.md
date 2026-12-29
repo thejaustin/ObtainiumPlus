@@ -17,7 +17,9 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 - Then run on the merged code: translation shape, settings page, app variant, SHA-256 and Play Store mirror tests, 91 passed; analyze 0 errors.
 - `2266b7d33`: the slider's value no longer affects Material UI button mode, where the slider is hidden (button tests 6/6).
 - Next: build and try it on the phone (slider, dependency upgrades, saved credentials), then a PR to main.
-- Not checked on a device; no APK built.
+- Later that night, after Termux crashed: PR #486 is open. The saved review (`~/work/reviews/2026-12-29-obtainiumplus.md`) was right that press morph never ran in the app, because `applyAppShapes` replaced the shape; fixed with `pressedButtonScale`, and Standard is now the default.
+- Onboarding: introduction_screen 5 gives no Flutter Material/Scaffold, so list tiles broke and snackbars showed underneath; fixed, with a test that visits every page.
+- A debug build of `81d1b95dc` opened on the phone without crashing. It predates both fixes, so morph, slider and onboarding still need a phone check, and saved logins need a release-signed build over p38.
 - Local SDK is now `~/flutter` (3.47.7, Dart 3.13.5) via `~/.local/bin/flutter`. CLAUDE.md and `~/bin350/flutter` still point at the missing `~/flutter-3.50.1`.
 
 ---

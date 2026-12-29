@@ -996,7 +996,20 @@ class _ObtainiumState extends State<Obtainium> {
           CardMetrics.activeFamily = applyShapes ? appShapes.family : null;
           ThemeData buildStyledTheme(ColorScheme scheme) {
             final t = buildBaseTheme(scheme);
-            return applyShapes ? applyAppShapes(t, appShapes) : t;
+            if (!applyShapes) return t;
+            return applyAppShapes(
+              t,
+              appShapes,
+              // "Match system style" uses a stock theme without the morph.
+              pressedButtonScale: ThemeBuilder.pressedButtonScale(
+                expressive:
+                    usesThemeBuilder &&
+                    !matchSystemStyle &&
+                    plusEnableMaterialExpressive,
+                mode: buttonStyleMode,
+                depth: buttonMorphDepth,
+              ),
+            );
           }
 
           return MaterialApp(

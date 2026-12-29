@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:obtainium/models/settings_enums.dart';
+import 'package:obtainium/utils/app_shapes.dart';
 import 'package:obtainium/utils/theme_builder.dart';
 
 // Press-morph button style: rest on the user's shape, tighten on press.
@@ -93,5 +94,49 @@ void main() {
       animateButtons: false,
     );
     expect(t.filledButtonTheme.style!.animationDuration, Duration.zero);
+  });
+
+  // The app always runs applyAppShapes after the builder; it used to replace
+  // the press-morph shape with a fixed one.
+  test('press morph survives applyAppShapes, for every shape family', () {
+    double radius(OutlinedBorder b) => switch (b) {
+      RoundedRectangleBorder(:final BorderRadius borderRadius) ||
+      RoundedSuperellipseBorder(:final BorderRadius borderRadius) ||
+      BeveledRectangleBorder(
+        :final BorderRadius borderRadius,
+      ) => borderRadius.topLeft.x,
+      _ => throw StateError('unexpected $b'),
+    };
+    for (final family in ShapeFamily.values) {
+      final t = applyAppShapes(
+        build(depth: 0.75),
+        AppShapes(
+          family: family,
+          radiusOverrides: const {ShapeRole.button: 20},
+        ),
+        pressedButtonScale: ThemeBuilder.pressedButtonScale(
+          expressive: true,
+          mode: ButtonStyleMode.pressMorph,
+          depth: 0.75,
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        final shape = pick(i)!(t)!.shape!;
+        final rest = shape.resolve({})!;
+        final pressed = shape.resolve({WidgetState.pressed})!;
+        expect(radius(rest), 20);
+        expect(radius(pressed), closeTo(5, 0.001));
+        expect(pressed.runtimeType, rest.runtimeType);
+      }
+    }
+  });
+
+  test('pressedButtonScale is 1 (no morph) in standard and non-M3E', () {
+    double scale(bool e, ButtonStyleMode m) =>
+        ThemeBuilder.pressedButtonScale(expressive: e, mode: m, depth: 0.9);
+    expect(scale(true, ButtonStyleMode.standard), 1);
+    expect(scale(false, ButtonStyleMode.pressMorph), 1);
+    expect(scale(true, ButtonStyleMode.pressMorph), closeTo(0.1, 0.001));
+    expect(scale(true, ButtonStyleMode.expressiveWidgets), 0.5);
   });
 }

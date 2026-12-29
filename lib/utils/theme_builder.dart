@@ -74,11 +74,11 @@ class ThemeBuilder {
             buttonStyleMode != ButtonStyleMode.standard
         ? _ButtonMorph(
             animated: animateButtons,
-            // The depth slider only shows for pressMorph; a hidden value
-            // must not change the other mode.
-            depth: buttonStyleMode == ButtonStyleMode.pressMorph
-                ? buttonMorphDepth
-                : 0.5,
+            pressedScale: pressedButtonScale(
+              expressive: plusEnableMaterialExpressive,
+              mode: buttonStyleMode,
+              depth: buttonMorphDepth,
+            ),
           )
         : null;
     return ThemeData(
@@ -1055,7 +1055,23 @@ class ThemeBuilder {
     );
   }
 
-  /// Squircle corners in expressive mode, plain rounded corners otherwise.
+  /// Pressed button radius as a fraction of the rest radius; 1 means no morph.
+  /// Also feeds applyAppShapes, which rebuilds the button shapes.
+  static double pressedButtonScale({
+    required bool expressive,
+    required ButtonStyleMode mode,
+    required double depth,
+  }) {
+    if (!expressive) return 1;
+    return switch (mode) {
+      ButtonStyleMode.standard => 1,
+      ButtonStyleMode.pressMorph => 1 - depth.clamp(0.2, 0.9),
+      // The depth slider only shows for pressMorph; a hidden value must not
+      // change this mode.
+      ButtonStyleMode.expressiveWidgets => 0.5,
+    };
+  }
+
   /// M3E buttons rest on the user's shape and morph to a tighter corner while
   /// pressed. Both ends use the same border class so only the radius lerps;
   /// mixing StadiumBorder with a superellipse would snap at t=0.5.
@@ -1065,7 +1081,7 @@ class ThemeBuilder {
   ) {
     if (morph == null) return null;
     final rest = (cornerRadius ?? 24).clamp(0.0, 24.0);
-    final pressed = rest * (1 - morph.depth.clamp(0.2, 0.9));
+    final pressed = rest * morph.pressedScale;
     if (pressed == rest) return null;
     return WidgetStateProperty.resolveWith(
       (states) =>
@@ -1073,6 +1089,7 @@ class ThemeBuilder {
     );
   }
 
+  /// Squircle corners in expressive mode, plain rounded corners otherwise.
   static OutlinedBorder _shape(
     bool expressive,
     double radius, [
@@ -1087,11 +1104,11 @@ class ThemeBuilder {
 
 /// Press-morph settings for the M3E button themes.
 class _ButtonMorph {
-  const _ButtonMorph({required this.animated, required this.depth});
+  const _ButtonMorph({required this.animated, required this.pressedScale});
   final bool animated;
 
-  /// Fraction of the rest radius removed while pressed (0.2–0.9).
-  final double depth;
+  /// Pressed radius as a fraction of the rest radius.
+  final double pressedScale;
 }
 
 /// Strong focus overlays for TV, where the D-pad focus highlight is the only
