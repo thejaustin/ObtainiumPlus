@@ -1,0 +1,16 @@
+{
+  "obtainium-post-edit-check": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/post_edit_check.py",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

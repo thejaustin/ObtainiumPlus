@@ -503,12 +503,13 @@ class SourceProvider {
     }
 
     if (apk.assetSha256s != null && apk.assetSha256s!.isNotEmpty) {
-      final existingSha =
-          (additionalSettings['assetSha256s'] as Map<dynamic, dynamic>?) ?? {};
-      additionalSettings['assetSha256s'] = {
-        ...existingSha,
-        ...apk.assetSha256s!,
-      };
+      // Replace rather than merge so hashes from older releases never linger
+      // and mismatch a newer release whose asset shares the same filename.
+      additionalSettings['assetSha256s'] = Map<String, String>.from(
+        apk.assetSha256s!,
+      );
+    } else {
+      additionalSettings.remove('assetSha256s');
     }
 
     final settingsProvider = SettingsProvider();

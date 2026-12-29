@@ -154,6 +154,18 @@ class APKPure extends AppSource {
   // on API calls avoids bot-detection 403s from tapi.pureapk.com.
   static const String _apiUserAgent = 'APKPure/3.19.39 (Aegon)';
 
+  static Future<AndroidDeviceInfo>? _cachedAndroidInfo;
+
+  static Future<AndroidDeviceInfo> _getAndroidInfo() {
+    final future = _cachedAndroidInfo ??= DeviceInfoPlugin().androidInfo;
+    return future.catchError((Object e) {
+      if (identical(_cachedAndroidInfo, future)) {
+        _cachedAndroidInfo = null;
+      }
+      throw e;
+    });
+  }
+
   @override
   Future<Map<String, String>?> getRequestHeaders(
     Map<String, dynamic> additionalSettings,
@@ -164,7 +176,7 @@ class APKPure extends AppSource {
       return null;
     } else {
       try {
-        final androidInfo = await DeviceInfoPlugin().androidInfo;
+        final androidInfo = await _getAndroidInfo();
         return {
           'User-Agent': _apiUserAgent,
           'Ual-Access-Businessid': 'projecta',
@@ -191,7 +203,7 @@ class APKPure extends AppSource {
 
       List<String> supportedArchs;
       try {
-        supportedArchs = (await DeviceInfoPlugin().androidInfo).supportedAbis;
+        supportedArchs = (await _getAndroidInfo()).supportedAbis;
       } catch (e) {
         AppLogger.error(e, message: 'Failed to get supported ABIs');
         supportedArchs = [];

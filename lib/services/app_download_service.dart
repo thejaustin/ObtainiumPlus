@@ -388,18 +388,28 @@ class AppDownloadService {
     } catch (_) {}
     if (apkPackage == null) return true;
 
+    final rememberedChoice =
+        app.additionalSettings[AppVariantService.rememberedChoiceKey]
+            as String?;
+    if (!behaviorSettings.askAboutOtherInstalledBuilds ||
+        rememberedChoice == AppVariantService.keepBothValue) {
+      return true;
+    }
+
+    // Fast path for normal updates: if the APK's exact package is already
+    // installed, skip probing variant suffixes.
+    if (await AppVariantService.isInstalledExactly(pm, apkPackage)) {
+      return true;
+    }
+
     final variants = await AppVariantService.findInstalledVariants(
       pm,
       apkPackage,
     );
     final action = AppVariantService.decide(
-      apkPackageInstalled: variants.isEmpty
-          ? true
-          : await AppVariantService.isInstalledExactly(pm, apkPackage),
+      apkPackageInstalled: false,
       installedVariants: variants,
-      rememberedChoice:
-          app.additionalSettings[AppVariantService.rememberedChoiceKey]
-              as String?,
+      rememberedChoice: rememberedChoice,
       askEnabled: behaviorSettings.askAboutOtherInstalledBuilds,
       hasContext: context != null && context.mounted,
     );
@@ -466,7 +476,7 @@ class AppDownloadService {
     // _installApp can take over immediately without a visible null flash.
     bool clearProgressOnComplete = true,
   }) async {
-    var notifId = DownloadNotification(app.finalName, 0).id;
+    var notifId = DownloadNotification(app.finalName, 0, appId: app.id).id;
     if (apps[app.id] != null) {
       apps[app.id]!.downloadProgress = 0;
       notifyListeners();
@@ -501,7 +511,7 @@ class AppDownloadService {
         'source': source.name,
       });
 
-      var notif = DownloadNotification(app.finalName, 100);
+      var notif = DownloadNotification(app.finalName, 100, appId: app.id);
       notificationsProvider?.cancel(notif.id);
       int? prevProg;
       DateTime? lastNotificationTime;
@@ -515,63 +525,86 @@ class AppDownloadService {
         downloadUrl,
         forAPKDownload: true,
       );
-      var downloadedFile = await AppFileService.downloadFileWithRetry(
-        downloadUrl,
-        fileNameNoExt,
-        source.urlsAlwaysHaveExtension,
-        (
-          double? progress, [
-          int? received,
-          int? total,
-          double? speedBytesPerSec,
-        ]) {
-          int? prog =
-              (progress == null || progress.isNaN || progress.isInfinite)
-              ? null
-              : progress.ceil();
-          if (apps[app.id] != null) {
-            if (received != null)
-              apps[app.id]!.downloadReceivedBytes = received;
-            if (total != null) apps[app.id]!.downloadTotalBytes = total;
-            apps[app.id]!.downloadSpeedBytesPerSec = speedBytesPerSec;
-            apps[app.id]!.downloadProgress = progress;
-            // notifyListeners() removed here to prevent massive UI rebuilds
+      void onDownloadProgress(
+        double? progress, [
+        int? received,
+        int? total,
+        double? speedBytesPerSec,
+      ]) {
+        int? prog =
+            (progress == null || progress.isNaN || progress.isInfinite)
+            ? null
+            : progress.ceil();
+        if (apps[app.id] != null) {
+          if (received != null) {
+            apps[app.id]!.downloadReceivedBytes = received;
           }
-          notif = DownloadNotification(
-            app.finalName,
-            prog ?? 100,
-            appId: app.id,
-            receivedBytes: received,
-            totalBytes: total,
-            speedBytesPerSec: speedBytesPerSec,
+          if (total != null) apps[app.id]!.downloadTotalBytes = total;
+          apps[app.id]!.downloadSpeedBytesPerSec = speedBytesPerSec;
+          apps[app.id]!.downloadProgress = progress;
+          // notifyListeners() removed here to prevent massive UI rebuilds
+        }
+        notif = DownloadNotification(
+          app.finalName,
+          prog ?? 100,
+          appId: app.id,
+          receivedBytes: received,
+          totalBytes: total,
+          speedBytesPerSec: speedBytesPerSec,
+        );
+        final now = DateTime.now();
+        final shouldNotify =
+            prog != null &&
+            prevProg != prog &&
+            (prevProg == null ||
+                prog == 100 ||
+                ((prog - prevProg!).abs() >= 2 &&
+                    (lastNotificationTime == null ||
+                        now.difference(lastNotificationTime!).inMilliseconds >=
+                            300)));
+        if (shouldNotify) {
+          notificationsProvider?.notify(notif);
+          prevProg = prog;
+          lastNotificationTime = now;
+        }
+      }
+
+      Future<File> runDownload({required bool reuseExisting}) =>
+          AppFileService.downloadFileWithRetry(
+            downloadUrl,
+            fileNameNoExt,
+            source.urlsAlwaysHaveExtension,
+            onDownloadProgress,
+            APKDir.path,
+            useExisting: reuseExisting,
+            headers: headers,
+            allowInsecure:
+                app.additionalSettings['allowInsecure'] == true ||
+                source.allowInsecureRedirects,
+            logs: logs,
+            isCancelled: isCancelled != null ? () => isCancelled(app.id) : null,
+            useSmartRetries: settingsProvider.plusEnableSmartRetries,
           );
-          final now = DateTime.now();
-          final shouldNotify =
-              prog != null &&
-              prevProg != prog &&
-              (prevProg == null ||
-                  prog == 100 ||
-                  ((prog - prevProg!).abs() >= 2 &&
-                      (lastNotificationTime == null ||
-                          now
-                                  .difference(lastNotificationTime!)
-                                  .inMilliseconds >=
-                              300)));
-          if (shouldNotify) {
-            notificationsProvider?.notify(notif);
-            prevProg = prog;
-            lastNotificationTime = now;
-          }
+
+      var downloadedFile = await runDownload(reuseExisting: useExisting);
+
+      // Verify SHA-256 digest if available; if a cached/resumed file fails,
+      // delete it and re-download fresh once before failing.
+      final expectedSha = AppFileService.resolveExpectedSha256(
+        app.additionalSettings,
+        downloadUrl: downloadUrl,
+        originalUrl: app.apkUrls[apkIndex].value,
+      );
+      downloadedFile = await AppFileService.verifyDownloadedFileSha256(
+        downloadedFile: downloadedFile,
+        expectedSha256: expectedSha,
+        usedExisting: useExisting,
+        redownloadFresh: () {
+          prevProg = null;
+          lastNotificationTime = null;
+          return runDownload(reuseExisting: false);
         },
-        APKDir.path,
-        useExisting: useExisting,
-        headers: headers,
-        allowInsecure:
-            app.additionalSettings['allowInsecure'] == true ||
-            source.allowInsecureRedirects,
         logs: logs,
-        isCancelled: isCancelled != null ? () => isCancelled(app.id) : null,
-        useSmartRetries: settingsProvider.plusEnableSmartRetries,
       );
 
       logs.logEvent('DownloadCompleted', {
@@ -580,21 +613,15 @@ class AppDownloadService {
         'size': await downloadedFile.length(),
       });
 
-      // Verify SHA-256 digest if available
-      final dynamic rawShaMap = app.additionalSettings['assetSha256s'];
-      final Map<dynamic, dynamic>? shaMap = rawShaMap is Map ? rawShaMap : null;
-      final expectedSha =
-          shaMap?[downloadUrl]?.toString() ??
-          shaMap?[app.apkUrls[apkIndex].key]?.toString() ??
-          app.additionalSettings['expectedSha256']?.toString();
-      if (expectedSha != null && expectedSha.trim().isNotEmpty) {
-        await AppFileService.verifyFileSha256(downloadedFile, expectedSha);
-      }
-
       if (apps[app.id] != null) {
         apps[app.id]!.downloadProgress = clearProgressOnComplete ? null : 100;
         notifyListeners();
-        notif = DownloadNotification(app.finalName, -1, appId: app.id);
+        notif = DownloadNotification(
+          app.finalName,
+          -1,
+          appId: app.id,
+          totalBytes: apps[app.id]!.downloadTotalBytes,
+        );
         notificationsProvider?.notify(notif);
       }
 

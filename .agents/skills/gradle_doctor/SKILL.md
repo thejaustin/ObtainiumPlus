@@ -1,22 +1,29 @@
 ---
 name: gradle_doctor
-description: An intelligent tool to diagnose and fix Gradle build errors in Android/Flutter projects.
+description: Diagnose and fix Android Gradle (Kotlin DSL) and Flutter build errors in Obtainium+, both locally and in GitHub Actions CI.
 ---
 
 # Gradle Doctor
 
-This skill makes you an expert at resolving Gradle dependency conflicts, build failures, and configuration errors.
+Resolve Gradle dependency conflicts, Kotlin DSL issues, and Android/Flutter build failures in Obtainium+.
+
+## Project Toolchain Constraints
+
+- **Flutter SDK**: pinned to `3.50.1` in `.github/workflows/build-apk.yml` (AGP `8.11`; raising Flutter beyond 3.50 requires migrating to AGP 9+).
+- **Gradle scripts**: Kotlin DSL (`android/build.gradle.kts`, `android/app/build.gradle.kts`, `android/settings.gradle.kts`).
+- **Flavors**: `normal` (main release) and `fdroid`.
 
 ## Instructions
-1. If an APK build fails (e.g. `flutter build apk`), capture the exact error output.
-2. If the error is a dependency resolution failure (like "Could not resolve all files for configuration ':app:debugRuntimeClasspath'"):
-   a. Check `android/build.gradle` for `minSdkVersion` and `compileSdkVersion`.
-   b. Use your web search tool to find the exact Maven package version needed.
-   c. Adjust the versions in `pubspec.yaml` or `android/app/build.gradle`.
-3. If the error mentions missing SDKs or NDKs, run `flutter doctor -v` and check the Android toolchain status.
-4. For persistent cache issues, you can recommend or run `cd android && ./gradlew clean`.
+
+1. **Inspect exact failure output**:
+   - In CI: `gh run view <run_id> -R thejaustin/ObtainiumPlus --log-failed`
+   - Locally: capture full `./gradlew` or `flutter build apk` stderr.
+2. **Check SDK & plugin alignment** in `android/app/build.gradle.kts` (`compileSdk`, `minSdk`, `targetSdk`, `ndkVersion`, `jvmTarget`) and `pubspec.yaml` / `pubspec.lock`.
+3. **Check native Kotlin compilation errors** in `android/app/src/main/kotlin/dev/thejaustin/obtainiumplus/MainActivity.kt` (e.g. reflection calls for API 34+ APIs, nullable `PackageInfo` fields).
+4. **Resolve dependency / cache issues**:
+   - Check `android/settings.gradle.kts` plugin versions and repositories.
+   - For local stale caches: `cd android && ./gradlew clean`.
 
 ## When to use
-- The Flutter build fails during the Gradle assembly phase.
-- There are AndroidX migration or compatibility errors.
-- You encounter dependency version mismatch errors between plugins.
+- The `Build APK` GitHub Actions job fails during Gradle assembly or Kotlin compilation.
+- Upgrading Flutter, AGP, Kotlin, or AndroidX plugin dependencies.
