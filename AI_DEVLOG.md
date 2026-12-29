@@ -7,6 +7,17 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-29 (16:45) — Claude: background checks do nothing while the app is closed
+
+- `BackgroundFetch.registerHeadlessTask` was missing from `main()`. It is missing on main (p38) too, so released builds are affected; history points at the upstream 1.6.10 merge (`21ff96eaa`). The foreground-service mode has its own callback.
+- Seen on dev-961: the scheduled job started the closed app and finished in 0.13 s. Not yet proven on the phone that the fix cures it.
+- Fixed in `lib/main.dart` with `test/background_headless_registration_test.dart`. Analyze 0 errors, new test passes, full suite left to CI. Dev builds only start from `feature/deps-m3e-2026-12`, so push both branches.
+- dev-962 (53a7439e0, without this fix) is installed over the previous build; not opened yet.
+- Forced job (`cmd jobscheduler run -f <pkg> 999`) did not start: "Restricted due to: thermal", skin 45C. Needs thermal status below 2 or so.
+- Next: commit, push for a dev build, install, open once, close, force the job on a cool phone and check the app log. Then widget, large text, 3 name lines, then the #486 merge.
+
+---
+
 ## 2026-12-29 (09:00) — Claude: dev-961 tested on the phone
 
 dev-961 (46bbc045b, head of PR #486) installed over p38 on the main app. The dev release tag points at main; the CI run shows the real commit.

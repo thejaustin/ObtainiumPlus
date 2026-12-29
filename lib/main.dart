@@ -493,6 +493,8 @@ Future<void> _startObtainium() async {
   PaintingBinding.instance.imageCache.maximumSizeBytes = 256 * 1024 * 1024;
 
   FlutterForegroundTask.initCommunicationPort();
+  // Without this, background checks silently do nothing once the app is closed.
+  unawaited(BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask));
   runApp(
     MultiProvider(
       providers: [
