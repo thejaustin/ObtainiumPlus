@@ -328,6 +328,7 @@ void main() {
       String appName = 'Bluetooth Volume Manager',
       int lines = 2,
       double height = 80 + 10.5 * 1.18,
+      double textScale = 1,
     }) async {
       SharedPreferences.setMockInitialValues({'tactileFeedbackEnabled': false});
       final prefs = await SharedPreferences.getInstance();
@@ -354,6 +355,12 @@ void main() {
             Provider<SourceProvider>.value(value: SourceProvider()),
           ],
           child: MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
             home: Scaffold(
               body: Center(
                 // A tile of the five-column phone grid.
@@ -421,6 +428,23 @@ void main() {
       expect([h(180, 1), h(180, 2), h(180, 3)], [180, 180, 192]);
       // A roomy tile never ends up shorter than the tallest small one.
       expect(h(128, 3), greaterThan(h(127, 3)));
+    });
+
+    testWidgets('three lines fit a tiny tile at large text', (tester) async {
+      for (final scale in [1.0, 1.3, 1.6]) {
+        for (final hasUpdate in [true, false]) {
+          await tester.pumpWidget(const SizedBox());
+          await pumpTile(
+            tester,
+            titlePill: true,
+            hasUpdate: hasUpdate,
+            appName: 'One Two Six Ten',
+            lines: 3,
+            textScale: scale,
+            height: AppGridDelegate.tileHeight(80, 3, 10.5 * scale * 1.18),
+          );
+        }
+      }
     });
 
     testWidgets('leaves apps without an update alone', (tester) async {

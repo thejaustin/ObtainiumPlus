@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/conditional_blur.dart';
+import 'package:obtainium/components/apps/app_name_text.dart';
 import 'package:obtainium/components/omnibar.dart';
 import 'package:obtainium/pages/app.dart';
 import 'package:obtainium/providers/apps_provider.dart';
@@ -283,7 +284,12 @@ class _AppDashboardState extends State<AppDashboard>
                   ),
                   const SizedBox(height: 10),
                   SizedBox(
-                    height: 76,
+                    height:
+                        76 +
+                        AppGridDelegate.extraHeight(
+                          plusSettings.plusAppNameLines,
+                          AppGridDelegate.lineHeightOf(context),
+                        ),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       physics: plusSettings.scrollPhysics,
@@ -449,7 +455,12 @@ class _AppDashboardState extends State<AppDashboard>
                         ),
                         const SizedBox(height: 10),
                         SizedBox(
-                          height: 80,
+                          height:
+                              80 +
+                              AppGridDelegate.extraHeight(
+                                plusSettings.plusAppNameLines,
+                                AppGridDelegate.lineHeightOf(context),
+                              ),
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             physics: plusSettings.scrollPhysics,
@@ -640,12 +651,10 @@ class _AppDashboardState extends State<AppDashboard>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              AppNameText(
                 app.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                maxLines: plusSettings.plusAppNameLines,
+                style: Theme.of(context).textTheme.labelSmall!.copyWith(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurfaceVariant,
@@ -800,12 +809,10 @@ class _AppDashboardState extends State<AppDashboard>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              AppNameText(
                 app.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                maxLines: plusSettings.plusAppNameLines,
+                style: Theme.of(context).textTheme.labelSmall!.copyWith(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
