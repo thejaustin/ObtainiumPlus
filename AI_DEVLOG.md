@@ -11,11 +11,13 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 - Cause: `findStandardFormatsForVersion` in `lib/utils/version_utils.dart` compiled and ran every standard version pattern (thousands) on each call, several times per app, before the first frame (`_loadAppsPhase2`, `findAllPendingUpdates` from the widget data and from `HomePage.build`). `main` (p38) has the same code, so released builds are affected; it does not come from #486.
 - Fix: results kept per version shape (digit runs cut to three), patterns compiled on first use and skipped when their fixed text is missing. `test/standard_format_cache_test.dart` compares it with the plain method.
-- Measured in the debug app with the 166-app backup, cold start: longest freeze 639 skipped frames before, 97 and 207 (two starts) after; version matching is gone from the CPU profile. Not measured yet in a release build.
+- Measured in the debug app with the 166-app backup, cold start: longest freeze 639 skipped frames before, 97 and 207 (two starts) after; version matching is gone from the CPU profile. Release builds on the main app at 45C, longest freeze per cold start: dev-963 10.3 s and 9.9 s, dev-965 1.4 s, 0.3 s and 0.6 s (120 Hz).
 - The secure storage "bad base-64" error is still logged on every start in the debug app; it was not the cause of the freeze.
 - Profile method: start with `--ez enable-dart-profiling true --ez profile-startup true --ez disable-service-auth-codes true --ei vm-service-port 45678`, then fetch `getCpuSamples` over plain HTTP.
 - The debug app now holds a copy of the 166 apps with scheduled checks off. Its earlier data: `~/.cache/obtprof/debug-*-before.*`.
 - Analyze 0 errors, full suite 1,105 passed.
+- dev-965 (`2a30f0bee`, all #486 checks passed) is installed on the main app. The floating nav bar was looked at in the debug app with corner radius 5: fill, pill and centring are right.
+- Next: background check with the app closed on a cool phone (thermal status was 3), then widget, large text, 3 name lines, then ask for the #486 merge and post the #330 reply.
 
 ---
 
