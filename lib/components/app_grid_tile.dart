@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -158,7 +159,12 @@ class _AppGridTileState extends State<AppGridTile>
             final double iconSize = isHorizontal
                 ? (constraints.maxHeight * 0.65).clamp(36.0, 80.0)
                 : (isCardless
-                      ? (availableWidth * 0.60).clamp(32.0, maxIconFromHeight)
+                      ? (availableWidth * 0.60).clamp(
+                          // On very low tiles the height allows less than 32,
+                          // and clamp throws if the limits cross.
+                          math.min(32.0, maxIconFromHeight),
+                          maxIconFromHeight,
+                        )
                       : (availableWidth * 0.42).clamp(24.0, maxIconFromHeight));
 
             final baseRadius = plusSettings.plusOverrideIndividualCornerRadius

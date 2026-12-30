@@ -329,6 +329,8 @@ void main() {
       int lines = 2,
       double height = 80 + 10.5 * 1.18,
       double textScale = 1,
+      double width = 72,
+      bool? cardless,
     }) async {
       SharedPreferences.setMockInitialValues({'tactileFeedbackEnabled': false});
       final prefs = await SharedPreferences.getInstance();
@@ -338,6 +340,7 @@ void main() {
         ..plusUpdateExpressiveBadge = true
         ..plusUpdateTitlePill = titlePill
         ..plusAppNameLines = lines;
+      if (cardless != null) plusSettings.plusGridCardlessStyle = cardless;
       final app = makeApp('app1', appName);
       if (hasUpdate) app.app.latestVersion = '3.6.4-rc0';
       await tester.pumpWidget(
@@ -365,7 +368,7 @@ void main() {
               body: Center(
                 // A tile of the five-column phone grid.
                 child: SizedBox(
-                  width: 72,
+                  width: width,
                   height: height,
                   child: AppGridTile(
                     appInMemory: app,
@@ -443,6 +446,27 @@ void main() {
             textScale: scale,
             height: AppGridDelegate.tileHeight(80, 3, 10.5 * scale * 1.18),
           );
+        }
+      }
+    });
+
+    // Five columns with a large display size: tiles this low made the icon
+    // size limits cross, and every tile showed an error instead of the app.
+    testWidgets('builds on very low tiles', (tester) async {
+      for (final cardless in [true, false]) {
+        for (final base in [50.0, 56.0, 59.0, 62.0]) {
+          for (final lines in [1, 2, 3]) {
+            await tester.pumpWidget(const SizedBox());
+            await pumpTile(
+              tester,
+              titlePill: true,
+              hasUpdate: true,
+              lines: lines,
+              width: base,
+              height: AppGridDelegate.tileHeight(base, lines, 10.5 * 1.18),
+              cardless: cardless,
+            );
+          }
         }
       }
     });
