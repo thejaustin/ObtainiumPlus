@@ -7,6 +7,7 @@ import 'package:obtainium/components/common/conditional_blur.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/drag_handle.dart';
 import 'package:obtainium/models/apps_filter.dart';
 import 'package:obtainium/models/settings_enums.dart';
@@ -896,7 +897,7 @@ class _SortFilterPanelState extends State<SortFilterPanel>
                     labelText: label,
                     prefixIcon: Icon(prefixIcon, size: 20),
                     suffixIcon: hasText
-                        ? IconButton(
+                        ? AppIconButton(
                             icon: const Icon(Icons.clear, size: 18),
                             tooltip: tr('clear'),
                             onPressed: () {

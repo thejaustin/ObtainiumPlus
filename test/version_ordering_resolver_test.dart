@@ -198,4 +198,82 @@ void main() {
       isFalse,
     );
   });
+
+  group('mirror version codes', () {
+    tearDown(() => installedVersionCodeOf = null);
+
+    App mirrorApp(
+      String installed,
+      String latest,
+      List<String> files, {
+      String url = 'https://play.google.com/store/apps/details?id=com.example',
+    }) => App(
+      'com.example',
+      url,
+      'example',
+      'Example',
+      installed,
+      latest,
+      [for (final f in files) MapEntry(f, 'https://data.winudf.com/$f')],
+      0,
+      <String, dynamic>{},
+      null,
+      false,
+    );
+
+    bool offered(App app) => AppUpdateService.areVersionsDifferent(
+      app,
+      app.installedVersion,
+      app.latestVersion,
+    );
+
+    test('an older code is not offered, whatever the name says', () {
+      // Termux and MapComplete, as the mirror listed them.
+      installedVersionCodeOf = (_) => 1022;
+      final termux = mirrorApp('0.119.0-beta.3', 'googleplay.2026.10.09', [
+        'com.example-142-arm64-v8a.apk',
+      ]);
+      expect(offered(termux), isFalse);
+      installedVersionCodeOf = (_) => 2396;
+      final mapComplete = mirrorApp('0.62.18', 'release', [
+        'com.example-2038.xapk',
+        'com.example-2031.xapk',
+      ]);
+      expect(offered(mapComplete), isFalse);
+    });
+
+    test('a newer code is still offered', () {
+      installedVersionCodeOf = (_) => 80;
+      expect(
+        offered(
+          mirrorApp('3.1.2', '3.2.13', ['com.example-95-arm64-v8a.xapk']),
+        ),
+        isTrue,
+      );
+    });
+
+    test('the highest code of several files counts', () {
+      installedVersionCodeOf = (_) => 100;
+      expect(
+        offered(
+          mirrorApp('1.0', '1.1', [
+            'com.example-90.apk',
+            'com.example-101.apk',
+          ]),
+        ),
+        isTrue,
+      );
+    });
+
+    test('unknown codes and other sources keep the old behaviour', () {
+      final app = mirrorApp('0.62.18', 'release', ['com.example-2038.xapk']);
+      installedVersionCodeOf = (_) => null;
+      expect(offered(app), isTrue);
+      installedVersionCodeOf = (_) => 2396;
+      final github = mirrorApp('0.62.18', 'release', [
+        'com.example-2038.apk',
+      ], url: 'https://github.com/example/app');
+      expect(offered(github), isTrue);
+    });
+  });
 }

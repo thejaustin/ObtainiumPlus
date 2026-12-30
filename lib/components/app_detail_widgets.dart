@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/glass_dialog.dart';
 import 'package:obtainium/components/ui_widgets.dart';
 import 'package:obtainium/custom_errors.dart';
@@ -101,7 +102,7 @@ class AppInfoDialog extends StatelessWidget {
         ScaleTouchWrapper(
           hapticOnPressDown: true,
           scaleDownFactor: 0.94,
-          child: FilledButton.tonal(
+          child: AppFilledButton.tonal(
             autofocus: isTV,
             onPressed: () => Navigator.of(context).pop(),
             child: Text(tr('continue')),
@@ -237,7 +238,7 @@ class _AppFilePickerState extends State<AppFilePicker> {
         ScaleTouchWrapper(
           hapticOnPressDown: fileUrl != null,
           scaleDownFactor: 0.94,
-          child: FilledButton(
+          child: AppFilledButton(
             autofocus: isTV && urlsToSelectFrom.isEmpty,
             onPressed: fileUrl != null
                 ? () {
@@ -314,7 +315,7 @@ class _APKOriginWarningDialogState extends State<APKOriginWarningDialog> {
         ScaleTouchWrapper(
           hapticOnPressDown: true,
           scaleDownFactor: 0.94,
-          child: FilledButton(
+          child: AppFilledButton(
             autofocus: !isTV,
             onPressed: () {
               final sp = context.read<SettingsProvider>();
@@ -402,7 +403,7 @@ class SigningCertMismatchDialog extends StatelessWidget {
         ScaleTouchWrapper(
           hapticOnPressDown: true,
           scaleDownFactor: 0.94,
-          child: FilledButton(
+          child: AppFilledButton(
             autofocus: !isTV,
             onPressed: () {
               AppHaptics.selectionClick();

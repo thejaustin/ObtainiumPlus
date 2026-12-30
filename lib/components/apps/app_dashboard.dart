@@ -5,7 +5,9 @@ import 'package:obtainium/utils/card_metrics.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/conditional_blur.dart';
+import 'package:obtainium/components/apps/app_name_text.dart';
 import 'package:obtainium/components/omnibar.dart';
 import 'package:obtainium/pages/app.dart';
 import 'package:obtainium/providers/apps_provider.dart';
@@ -13,6 +15,7 @@ import 'package:obtainium/utils/modal_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:obtainium/utils/app_constants.dart';
 import 'package:obtainium/components/apps/m3e_segmented_filter.dart';
+import 'package:obtainium/utils/start_updates.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 
 class AppDashboard extends StatefulWidget {
@@ -281,7 +284,12 @@ class _AppDashboardState extends State<AppDashboard>
                   ),
                   const SizedBox(height: 10),
                   SizedBox(
-                    height: 76,
+                    height:
+                        76 +
+                        AppGridDelegate.extraHeight(
+                          plusSettings.plusAppNameLines,
+                          AppGridDelegate.lineHeightOf(context),
+                        ),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       physics: plusSettings.scrollPhysics,
@@ -396,7 +404,7 @@ class _AppDashboardState extends State<AppDashboard>
                               scaleDownFactor: 0.94,
                               onTap: () {
                                 AppHaptics.mediumImpact();
-                                appsProvider.downloadAndInstallLatestApps(
+                                appsProvider.startUpdates(
                                   updateApps.map((a) => a.app.id).toList(),
                                   context,
                                 );
@@ -447,7 +455,12 @@ class _AppDashboardState extends State<AppDashboard>
                         ),
                         const SizedBox(height: 10),
                         SizedBox(
-                          height: 80,
+                          height:
+                              80 +
+                              AppGridDelegate.extraHeight(
+                                plusSettings.plusAppNameLines,
+                                AppGridDelegate.lineHeightOf(context),
+                              ),
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             physics: plusSettings.scrollPhysics,
@@ -638,12 +651,10 @@ class _AppDashboardState extends State<AppDashboard>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              AppNameText(
                 app.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                maxLines: plusSettings.plusAppNameLines,
+                style: Theme.of(context).textTheme.labelSmall!.copyWith(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurfaceVariant,
@@ -798,12 +809,10 @@ class _AppDashboardState extends State<AppDashboard>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              AppNameText(
                 app.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                maxLines: plusSettings.plusAppNameLines,
+                style: Theme.of(context).textTheme.labelSmall!.copyWith(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
@@ -888,10 +897,10 @@ class _AppDashboardState extends State<AppDashboard>
               Row(
                 children: [
                   Expanded(
-                    child: FilledButton.icon(
+                    child: AppFilledButton.icon(
                       onPressed: () {
                         AppHaptics.heavyImpact();
-                        appsProvider.downloadAndInstallLatestApps(
+                        appsProvider.startUpdates(
                           appsProvider.selectedAppIds.toList(),
                           context,
                         );
@@ -903,7 +912,7 @@ class _AppDashboardState extends State<AppDashboard>
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: FilledButton.tonalIcon(
+                    child: AppFilledButton.tonalIcon(
                       onPressed: () {
                         AppHaptics.selectionClick();
                         final urls = appsProvider.selectedAppIds
@@ -925,7 +934,7 @@ class _AppDashboardState extends State<AppDashboard>
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton.filledTonal(
+                  AppIconButton.filledTonal(
                     onPressed: () {
                       AppHaptics.heavyImpact();
                       appsProvider.removeApps(

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/models/settings_enums.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/theme/settings_tokens.dart';
@@ -148,7 +149,7 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
                   child: Tooltip(
                     message:
                         '${tr('resetToDefault')} (${widget.labelBuilder(widget.defaultValue!)})',
-                    child: IconButton(
+                    child: AppIconButton(
                       icon: const Icon(Icons.undo_rounded, size: 16),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -164,9 +165,7 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
               AnimatedContainer(
                 duration: Duration(milliseconds: animsEnabled ? 220 : 0),
                 curve: Curves.easeOutCubic,
-                constraints: BoxConstraints(
-                  minWidth: isCompact ? 46.0 : 54.0,
-                ),
+                constraints: BoxConstraints(minWidth: isCompact ? 46.0 : 54.0),
                 alignment: Alignment.center,
                 padding: EdgeInsets.symmetric(
                   horizontal: _isDragging
@@ -352,7 +351,7 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
   Widget _undoButton() => Tooltip(
     message:
         '${tr('resetToDefault')} (${widget.labelBuilder(widget.defaultValue!)})',
-    child: IconButton(
+    child: AppIconButton(
       icon: const Icon(Icons.undo_rounded, size: 16),
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(),

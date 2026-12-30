@@ -1,6 +1,7 @@
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/components/glass_dialog.dart';
 import 'package:obtainium/models/settings_block.dart';
@@ -113,7 +114,7 @@ class _SettingsLayoutCustomizerSheetState
                     ],
                   ),
                 ),
-                IconButton(
+                AppIconButton(
                   tooltip: tr('resetSettingsLayout'),
                   icon: const Icon(Icons.refresh_rounded),
                   onPressed: (pinnedCount > 0 || hiddenCount > 0)
@@ -360,7 +361,7 @@ class _SettingsLayoutCustomizerSheetState
                         ScaleTouchWrapper(
                           hapticOnPressDown: true,
                           scaleDownFactor: 0.9,
-                          child: IconButton(
+                          child: AppIconButton(
                             tooltip: isPinned ? 'Unpin' : 'Pin to top',
                             icon: Icon(
                               isPinned
@@ -379,7 +380,7 @@ class _SettingsLayoutCustomizerSheetState
                         ScaleTouchWrapper(
                           hapticOnPressDown: true,
                           scaleDownFactor: 0.9,
-                          child: IconButton(
+                          child: AppIconButton(
                             tooltip: isHidden ? 'Show' : 'Hide',
                             icon: Icon(
                               isHidden
@@ -425,7 +426,7 @@ class _SettingsLayoutCustomizerSheetState
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.94,
-            child: FilledButton(
+            child: AppFilledButton(
               onPressed: () {
                 AppHaptics.toggleOn();
                 Navigator.pop(context, true);

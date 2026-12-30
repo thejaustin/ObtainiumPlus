@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:obtainium/utils/app_shapes.dart';
 
@@ -142,4 +143,92 @@ class GridMetrics {
     hasExtraDetails: hasExtraDetails,
     squareTiles: squareTiles,
   );
+}
+
+/// Grid whose tiles grow to fit app names of more than one line.
+///
+/// Tiles below [compactHeight] only have room for one line, so every further
+/// line adds [lineHeight]. Roomier tiles already fit two.
+class AppGridDelegate extends SliverGridDelegateWithFixedCrossAxisCount {
+  const AppGridDelegate({
+    required super.crossAxisCount,
+    required super.childAspectRatio,
+    required this.titleLines,
+    required this.lineHeight,
+  }) : super(mainAxisSpacing: 12, crossAxisSpacing: 12);
+
+  AppGridDelegate.of(
+    BuildContext context, {
+    required int columnCount,
+    required double aspectRatio,
+    required int titleLines,
+  }) : this(
+         crossAxisCount: columnCount,
+         childAspectRatio: aspectRatio,
+         titleLines: titleLines,
+         lineHeight: lineHeightOf(context),
+       );
+
+  final int titleLines;
+  final double lineHeight;
+
+  static const double compactHeight = 128;
+
+  /// Height of one line of a small tile's name at the user's text size.
+  static double lineHeightOf(BuildContext context) =>
+      lineHeightFor(MediaQuery.textScalerOf(context));
+
+  /// Rounded, because text is laid out in lines of whole pixels.
+  static double lineHeightFor(TextScaler scaler) =>
+      (scaler.scale(10.5) * 1.18).roundToDouble();
+
+  /// Height a small tile gains for its extra name lines.
+  static double extraHeight(int titleLines, double lineHeight) =>
+      (titleLines - 1) * lineHeight;
+
+  /// Least height that fits the icon and one name line in its update pill.
+  ///
+  /// 18 is the padding and gaps around them. The icon is 32, or 60% of the
+  /// width less 8 on wider tiles, where the second value takes over.
+  static double _minSmallHeight(double lineHeight) => min(
+    max(18 + 32 + lineHeight, (18 - 4.8 + lineHeight) / 0.4),
+    compactHeight - 1,
+  );
+
+  static double tileHeight(double base, int titleLines, double lineHeight) {
+    final extra = extraHeight(titleLines, lineHeight);
+    if (base < compactHeight) {
+      return max(base, _minSmallHeight(lineHeight)) + extra;
+    }
+    // Stay above the tallest small tile, so a tile can tell which it is.
+    return max(
+      base + max(0, titleLines - 2) * lineHeight,
+      compactHeight + extra,
+    );
+  }
+
+  @override
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    final width = max(
+      0.0,
+      (constraints.crossAxisExtent - crossAxisSpacing * (crossAxisCount - 1)) /
+          crossAxisCount,
+    );
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      mainAxisExtent: tileHeight(
+        width / childAspectRatio,
+        titleLines,
+        lineHeight,
+      ),
+    ).getLayout(constraints);
+  }
+
+  @override
+  bool shouldRelayout(AppGridDelegate oldDelegate) =>
+      oldDelegate.titleLines != titleLines ||
+      oldDelegate.lineHeight != lineHeight ||
+      super.shouldRelayout(oldDelegate);
 }

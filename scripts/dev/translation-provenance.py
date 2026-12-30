@@ -172,7 +172,8 @@ def write_credits(path, people, total, per_locale):
         for who, locs in rows:
             n = sum(sum(c.values()) for c in locs.values())
             f.write(f"| {who} | {n} | {', '.join(sorted(l[:-5] for l in locs))} |\n")
-        f.write("\nTranslators who work in [Crowdin](https://crowdin.com/project/obtainiumplus) are listed in `CROWDIN_CONTRIBUTORS.md`.\n")
+        if os.path.exists(os.path.join(os.path.dirname(path), "CROWDIN_CONTRIBUTORS.md")):
+            f.write("\nTranslators who work in [Crowdin](https://crowdin.com/project/obtainiumplus) are listed in [CROWDIN_CONTRIBUTORS.md](CROWDIN_CONTRIBUTORS.md).\n")
         f.write("\n## By language\n\n| Language | Human | AI draft (unreviewed) | Still English |\n|---|---|---|---|\n")
         for n, c in sorted(per_locale.items()):
             h = c["upstream-human"] + c["fork-human"] + c["crowdin"]

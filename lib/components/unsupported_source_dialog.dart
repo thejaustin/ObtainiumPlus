@@ -4,6 +4,7 @@ import 'package:obtainium/components/common/conditional_blur.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/main.dart';
 import 'package:obtainium/pages/discover.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
@@ -334,7 +335,7 @@ Widget _buildActions(BuildContext context) {
         ScaleTouchWrapper(
           hapticOnPressDown: true,
           scaleDownFactor: 0.94,
-          child: FilledButton(
+          child: AppFilledButton(
             onPressed: () {
               Navigator.pop(context);
               final nav = globalNavigatorKey.currentState;

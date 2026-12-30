@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/components/device_optimization_sheet.dart';
 import 'package:obtainium/installers/shizuku_installer.dart';
@@ -279,7 +280,7 @@ class _PlusFeaturesSheetContentState extends State<PlusFeaturesSheetContent> {
                         )
                       : ScaleTouchWrapper(
                           hapticOnPressDown: true,
-                          child: FilledButton.tonal(
+                          child: AppFilledButton.tonal(
                             onPressed: _runBenchmark,
                             style: FilledButton.styleFrom(
                               visualDensity: VisualDensity.compact,

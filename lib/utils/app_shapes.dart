@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Corner geometry. Flutter's squircle has no smoothing parameter, so the
@@ -121,16 +123,44 @@ class AppShapes extends ThemeExtension<AppShapes> {
       a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
 }
 
-ButtonStyle? _shaped(ButtonStyle? s, OutlinedBorder shape) =>
-    (s ?? const ButtonStyle()).copyWith(shape: WidgetStatePropertyAll(shape));
+ButtonStyle? _shaped(
+  ButtonStyle? s,
+  OutlinedBorder shape, [
+  OutlinedBorder? pressed,
+]) => (s ?? const ButtonStyle()).copyWith(
+  shape: pressed == null
+      ? WidgetStatePropertyAll(shape)
+      : WidgetStateProperty.resolveWith(
+          (st) => st.contains(WidgetState.pressed) ? pressed : shape,
+        ),
+);
 
 InputBorder? _inputBorder(InputBorder? b, BorderRadius r) =>
     b is OutlineInputBorder ? b.copyWith(borderRadius: r) : b;
 
 /// Applies [shapes] to the component themes of [base] and attaches the
-/// extension. Keeps both theme builders untouched.
-ThemeData applyAppShapes(ThemeData base, AppShapes shapes) {
+/// extension. Keeps both theme builders untouched. [pressedButtonScale] below
+/// 1 tightens text-button corners while pressed (press morph).
+ThemeData applyAppShapes(
+  ThemeData base,
+  AppShapes shapes, {
+  double pressedButtonScale = 1,
+}) {
   final button = shapes.borderOf(ShapeRole.button);
+  // Buttons are about 40dp tall, so a larger radius already looks like a full
+  // pill; scaling from it would hide small morphs.
+  final pressed = pressedButtonScale >= 1
+      ? null
+      : shapes
+            .copyWith(
+              radiusOverrides: {
+                ...shapes.radiusOverrides,
+                ShapeRole.button:
+                    math.min(shapes.radiusOf(ShapeRole.button), 24) *
+                    pressedButtonScale,
+              },
+            )
+            .borderOf(ShapeRole.button);
   final inputR = shapes.borderRadiusOf(ShapeRole.input);
   final input = base.inputDecorationTheme;
   return base.copyWith(
@@ -138,17 +168,20 @@ ThemeData applyAppShapes(ThemeData base, AppShapes shapes) {
       ...base.extensions.values.where((e) => e is! AppShapes),
       shapes,
     ],
+    navigationBarTheme: base.navigationBarTheme.copyWith(
+      indicatorShape: shapes.borderOf(ShapeRole.pill),
+    ),
     filledButtonTheme: FilledButtonThemeData(
-      style: _shaped(base.filledButtonTheme.style, button),
+      style: _shaped(base.filledButtonTheme.style, button, pressed),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
-      style: _shaped(base.elevatedButtonTheme.style, button),
+      style: _shaped(base.elevatedButtonTheme.style, button, pressed),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: _shaped(base.outlinedButtonTheme.style, button),
+      style: _shaped(base.outlinedButtonTheme.style, button, pressed),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: _shaped(base.textButtonTheme.style, button),
+      style: _shaped(base.textButtonTheme.style, button, pressed),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: _shaped(base.iconButtonTheme.style, button),

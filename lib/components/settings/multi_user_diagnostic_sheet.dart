@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
 import 'package:obtainium/components/settings/diagnostic_page_scaffold.dart';
@@ -292,12 +293,12 @@ class _MultiUserDiagnosticPageState extends State<MultiUserDiagnosticPage> {
       title: tr('multiUserTitle'),
       storageKey: 'multi_user_diagnostic_scroll',
       actions: [
-        IconButton(
+        AppIconButton(
           tooltip: tr('refresh'),
           icon: const Icon(Icons.refresh_rounded),
           onPressed: _isLoading ? null : _load,
         ),
-        IconButton(
+        AppIconButton(
           tooltip: tr('multiUserCopyReport'),
           icon: const Icon(Icons.copy_all_rounded),
           onPressed: _isLoading || _byUser.isEmpty ? null : _copyReport,

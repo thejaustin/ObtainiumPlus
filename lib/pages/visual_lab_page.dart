@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/components/custom_app_bar.dart';
 import 'package:obtainium/components/settings/expressive_settings_group.dart';
@@ -40,7 +41,7 @@ class VisualLabPage extends StatelessWidget {
               ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.88,
-                child: IconButton(
+                child: AppIconButton(
                   tooltip: tr('visualLabResetAll'),
                   icon: const Icon(Icons.restart_alt_rounded),
                   onPressed: () => _resetAll(context, plus),
@@ -140,7 +141,7 @@ class VisualLabPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Center(
-                    child: FilledButton.tonalIcon(
+                    child: AppFilledButton.tonalIcon(
                       onPressed: () => _resetAll(context, plus),
                       icon: const Icon(Icons.restart_alt_rounded),
                       label: Text(tr('visualLabResetAll')),

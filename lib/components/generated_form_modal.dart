@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/conditional_blur.dart';
 import 'package:obtainium/components/generated_form.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
@@ -179,7 +180,7 @@ class _GeneratedFormModalState extends State<GeneratedFormModal> {
             ScaleTouchWrapper(
               hapticOnPressDown: valid,
               scaleDownFactor: 0.94,
-              child: FilledButton.tonal(
+              child: AppFilledButton.tonal(
                 style: widget.primaryActionColour == null
                     ? null
                     : FilledButton.styleFrom(

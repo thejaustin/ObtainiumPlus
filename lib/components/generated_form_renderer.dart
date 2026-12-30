@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/custom_errors.dart';
 import 'package:obtainium/components/common/conditional_blur.dart';
@@ -178,7 +179,7 @@ class _GeneratedFormState extends State<GeneratedForm> {
 
   Widget? _buildHelpSuffixIcon(String? helpUrl) {
     if (helpUrl != null) {
-      return IconButton(
+      return AppIconButton(
         icon: const Icon(Icons.open_in_new),
         tooltip: tr('about'),
         onPressed: () => unawaited(
@@ -526,7 +527,7 @@ class _GeneratedFormState extends State<GeneratedForm> {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
                   children: [
-                    IconButton(
+                    AppIconButton(
                       style: IconButton.styleFrom(
                         foregroundColor: Theme.of(context).colorScheme.error,
                       ),
@@ -808,7 +809,7 @@ class _SliderFormItemState extends State<_SliderFormItem> {
     final Widget slider = settingsProvider.isTV
         ? Row(
             children: [
-              IconButton(
+              AppIconButton(
                 icon: const Icon(Icons.remove),
                 onPressed: sliderVal <= 0
                     ? null
@@ -820,7 +821,7 @@ class _SliderFormItemState extends State<_SliderFormItem> {
                       },
               ),
               Expanded(child: Text(_label, textAlign: TextAlign.center)),
-              IconButton(
+              AppIconButton(
                 icon: const Icon(Icons.add),
                 onPressed: sliderVal >= max
                     ? null
@@ -1052,7 +1053,7 @@ class _GeneratedFormModalState extends State<GeneratedFormModal> {
             ScaleTouchWrapper(
               hapticOnPressDown: valid,
               scaleDownFactor: 0.94,
-              child: FilledButton.tonal(
+              child: AppFilledButton.tonal(
                 style: widget.primaryActionColour == null
                     ? null
                     : FilledButton.styleFrom(

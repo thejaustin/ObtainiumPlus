@@ -7,6 +7,7 @@ import 'package:easy_localization/src/localization.dart';
 import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:obtainium/utils/card_metrics.dart';
 import 'package:obtainium/components/apps/app_grid_view.dart';
 import 'package:obtainium/components/app_grid_tile.dart';
 import 'package:obtainium/providers/apps_provider.dart';
@@ -317,5 +318,207 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('update pill on title', () {
+    Future<void> pumpTile(
+      WidgetTester tester, {
+      required bool titlePill,
+      required bool hasUpdate,
+      String appName = 'Bluetooth Volume Manager',
+      int lines = 2,
+      double height = 80 + 10.5 * 1.18,
+      double textScale = 1,
+      double width = 72,
+      bool? cardless,
+    }) async {
+      SharedPreferences.setMockInitialValues({'tactileFeedbackEnabled': false});
+      final prefs = await SharedPreferences.getInstance();
+      final plusSettings = PlusSettingsProvider();
+      await plusSettings.initializeSettings(prefs);
+      plusSettings
+        ..plusUpdateExpressiveBadge = true
+        ..plusUpdateTitlePill = titlePill
+        ..plusAppNameLines = lines;
+      if (cardless != null) plusSettings.plusGridCardlessStyle = cardless;
+      final app = makeApp('app1', appName);
+      if (hasUpdate) app.app.latestVersion = '3.6.4-rc0';
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AppsProvider>.value(
+              value: _TestAppsProvider(),
+            ),
+            ChangeNotifierProvider<PlusSettingsProvider>.value(
+              value: plusSettings,
+            ),
+            ChangeNotifierProvider<ViewSettingsProvider>.value(
+              value: ViewSettingsProvider()..prefs = prefs,
+            ),
+            Provider<SourceProvider>.value(value: SourceProvider()),
+          ],
+          child: MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: Center(
+                // A tile of the five-column phone grid.
+                child: SizedBox(
+                  width: width,
+                  height: height,
+                  child: AppGridTile(
+                    appInMemory: app,
+                    hasUpdate: hasUpdate,
+                    isSelected: false,
+                    onTap: () {},
+                    onLongPress: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+    }
+
+    final name = find.text('Bluetooth Volume Manager');
+    final arrow = find.byIcon(Icons.arrow_downward_rounded);
+
+    testWidgets('keeps the name readable on a tiny tile', (tester) async {
+      await pumpTile(tester, titlePill: true, hasUpdate: true);
+      expect(tester.getSize(name).height, greaterThanOrEqualTo(10));
+      expect(arrow, findsOneWidget);
+      expect(
+        tester.getTopLeft(arrow).dy,
+        closeTo(tester.getCenter(name).dy, 10),
+      );
+      expect(find.text('3.6.4-rc0'), findsNothing);
+    });
+
+    testWidgets('a long name uses a second line, or one when set to one', (
+      tester,
+    ) async {
+      await pumpTile(
+        tester,
+        titlePill: true,
+        hasUpdate: true,
+        appName: 'Blue Moon',
+      );
+      final two = tester.getSize(find.text('Blue Moon')).height;
+      expect(two, greaterThan(20));
+      await tester.pumpWidget(const SizedBox());
+      await pumpTile(
+        tester,
+        titlePill: true,
+        hasUpdate: true,
+        appName: 'Blue Moon',
+        lines: 1,
+        height: 80,
+      );
+      expect(tester.getSize(find.text('Blue Moon')).height, lessThan(two));
+    });
+
+    test('small tiles grow by the extra lines, roomy ones only past two', () {
+      double h(double base, int lines) =>
+          AppGridDelegate.tileHeight(base, lines, 12);
+      expect([h(80, 1), h(80, 2), h(80, 3)], [80, 92, 104]);
+      expect([h(180, 1), h(180, 2), h(180, 3)], [180, 180, 192]);
+      // A roomy tile never ends up shorter than the tallest small one.
+      expect(h(128, 3), greaterThan(h(127, 3)));
+    });
+
+    testWidgets('three lines fit a tiny tile at large text', (tester) async {
+      for (final scale in [1.0, 1.3, 1.6]) {
+        for (final hasUpdate in [true, false]) {
+          await tester.pumpWidget(const SizedBox());
+          await pumpTile(
+            tester,
+            titlePill: true,
+            hasUpdate: hasUpdate,
+            appName: 'One Two Six Ten',
+            lines: 3,
+            textScale: scale,
+            height: AppGridDelegate.tileHeight(80, 3, 10.5 * scale * 1.18),
+          );
+        }
+      }
+    });
+
+    // Five columns with a large display size: tiles this low made the icon
+    // size limits cross, and every tile showed an error instead of the app.
+    testWidgets('builds on very low tiles', (tester) async {
+      for (final cardless in [true, false]) {
+        for (final base in [50.0, 56.0, 59.0, 62.0]) {
+          for (final lines in [1, 2, 3]) {
+            await tester.pumpWidget(const SizedBox());
+            await pumpTile(
+              tester,
+              titlePill: true,
+              hasUpdate: true,
+              lines: lines,
+              width: base,
+              height: AppGridDelegate.tileHeight(base, lines, 10.5 * 1.18),
+              cardless: cardless,
+            );
+          }
+        }
+      }
+    });
+
+    // The same tiles used to cut the second name line in half.
+    testWidgets('very low tiles show every name line in full', (tester) async {
+      final cut = <String>[];
+      for (final scale in [0.85, 1.0, 1.3, 1.6]) {
+        for (final base in [50.0, 59.0, 66.0, 74.0]) {
+          for (final lines in [1, 2, 3]) {
+            for (final hasUpdate in [true, false]) {
+              await tester.pumpWidget(const SizedBox());
+              await pumpTile(
+                tester,
+                titlePill: true,
+                hasUpdate: hasUpdate,
+                appName: 'A B C D E F G H',
+                lines: lines,
+                textScale: scale,
+                width: base,
+                height: AppGridDelegate.tileHeight(
+                  base,
+                  lines,
+                  AppGridDelegate.lineHeightFor(TextScaler.linear(scale)),
+                ),
+                cardless: true,
+              );
+              final text = tester.renderObject<RenderBox>(
+                find.text('A B C D E F G H'),
+              );
+              final missing =
+                  text.getMaxIntrinsicHeight(text.size.width) -
+                  text.size.height;
+              if (missing > 0.5) {
+                cut.add('scale $scale base $base lines $lines: $missing');
+              }
+            }
+          }
+        }
+      }
+      expect(cut, isEmpty);
+    });
+
+    testWidgets('leaves apps without an update alone', (tester) async {
+      await pumpTile(tester, titlePill: true, hasUpdate: false);
+      expect(name, findsOneWidget);
+      expect(arrow, findsNothing);
+    });
+
+    testWidgets('off keeps the version pill', (tester) async {
+      await pumpTile(tester, titlePill: false, hasUpdate: true);
+      expect(find.text('3.6.4-rc0'), findsOneWidget);
+    });
   });
 }

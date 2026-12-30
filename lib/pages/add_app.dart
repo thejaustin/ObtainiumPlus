@@ -9,6 +9,7 @@ import 'package:obtainium/utils/app_utils.dart';
 import 'package:obtainium/utils/url_validator.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/custom_app_bar.dart';
 import 'package:obtainium/components/generated_form_renderer.dart';
 import 'package:obtainium/components/selection_modal.dart';
@@ -583,7 +584,7 @@ class AddAppPageState extends State<AddAppPage> {
                                 .isNotEmpty &&
                             !additionalSettingsValid)),
                 scaleDownFactor: 0.94,
-                child: FilledButton.icon(
+                child: AppFilledButton.icon(
                   onPressed:
                       doingSomething ||
                           pickedSource == null ||
@@ -862,7 +863,7 @@ class AddAppPageState extends State<AddAppPage> {
             : ScaleTouchWrapper(
                 hapticOnPressDown: searchQuery.isNotEmpty && !doingSomething,
                 scaleDownFactor: 0.94,
-                child: FilledButton(
+                child: AppFilledButton(
                   onPressed: searchQuery.isEmpty || doingSomething
                       ? null
                       : () {
@@ -1021,121 +1022,122 @@ class AddAppPageState extends State<AddAppPage> {
                     bucket: PageStorageBucket(),
                     child: Column(
                       children: [
-                      () {
-                        var formItems =
-                            pickedSource!.combinedAppSpecificSettingFormItems;
-                        if (settingsProvider.includePrereleasesByDefault ||
-                            settingsProvider.shizukuPretendToBeGooglePlay) {
-                          for (var row in formItems) {
-                            for (var item in row) {
-                              if (item.key == 'includePrereleases' &&
-                                  settingsProvider
-                                      .includePrereleasesByDefault) {
-                                item.value = true;
-                              }
-                              if (item.key == 'shizukuPretendToBeGooglePlay' &&
-                                  settingsProvider
-                                      .shizukuPretendToBeGooglePlay &&
-                                  !(pickedSource is SamsungGalaxyStore &&
-                                      additionalSettings['shizukuPretendToBeGalaxyStore'] ==
-                                          true)) {
-                                item.value = true;
+                        () {
+                          var formItems =
+                              pickedSource!.combinedAppSpecificSettingFormItems;
+                          if (settingsProvider.includePrereleasesByDefault ||
+                              settingsProvider.shizukuPretendToBeGooglePlay) {
+                            for (var row in formItems) {
+                              for (var item in row) {
+                                if (item.key == 'includePrereleases' &&
+                                    settingsProvider
+                                        .includePrereleasesByDefault) {
+                                  item.value = true;
+                                }
+                                if (item.key ==
+                                        'shizukuPretendToBeGooglePlay' &&
+                                    settingsProvider
+                                        .shizukuPretendToBeGooglePlay &&
+                                    !(pickedSource is SamsungGalaxyStore &&
+                                        additionalSettings['shizukuPretendToBeGalaxyStore'] ==
+                                            true)) {
+                                  item.value = true;
+                                }
                               }
                             }
                           }
-                        }
-                        return GeneratedForm(
-                          tileMode: true,
-                          key: Key(
-                            '${pickedSource.runtimeType.toString()}-${pickedSource?.hostChanged.toString()}-${pickedSource?.hostIdenticalDespiteAnyChange.toString()}',
-                          ),
-                          items: [
-                            ...formItems,
-                            ...(pickedSourceOverride != null
-                                ? pickedSource!.sourceConfigSettingFormItems
-                                      .map((e) => [e])
-                                : []),
-                          ],
-                          onValueChanges: (values, valid, isBuilding) {
-                            if (!isBuilding) {
-                              setState(() {
+                          return GeneratedForm(
+                            tileMode: true,
+                            key: Key(
+                              '${pickedSource.runtimeType.toString()}-${pickedSource?.hostChanged.toString()}-${pickedSource?.hostIdenticalDespiteAnyChange.toString()}',
+                            ),
+                            items: [
+                              ...formItems,
+                              ...(pickedSourceOverride != null
+                                  ? pickedSource!.sourceConfigSettingFormItems
+                                        .map((e) => [e])
+                                  : []),
+                            ],
+                            onValueChanges: (values, valid, isBuilding) {
+                              if (!isBuilding) {
+                                setState(() {
+                                  additionalSettings = values;
+                                  additionalSettingsValid = valid;
+                                });
+                              } else {
                                 additionalSettings = values;
                                 additionalSettingsValid = valid;
-                              });
-                            } else {
-                              additionalSettings = values;
-                              additionalSettingsValid = valid;
-                            }
-                          },
-                        );
-                      }(),
-                      if (pickedSource != null &&
-                          pickedSource!.appIdInferIsOptional) ...[
-                        const SizedBox(height: 8),
-                        GeneratedForm(
-                          tileMode: true,
-                          key: const Key('inferAppIdIfOptional'),
-                          items: [
-                            [
-                              GeneratedFormSwitch(
-                                'inferAppIdIfOptional',
-                                label: tr('tryInferAppIdFromCode'),
-                                value: inferAppIdIfOptional,
-                              ),
+                              }
+                            },
+                          );
+                        }(),
+                        if (pickedSource != null &&
+                            pickedSource!.appIdInferIsOptional) ...[
+                          const SizedBox(height: 8),
+                          GeneratedForm(
+                            tileMode: true,
+                            key: const Key('inferAppIdIfOptional'),
+                            items: [
+                              [
+                                GeneratedFormSwitch(
+                                  'inferAppIdIfOptional',
+                                  label: tr('tryInferAppIdFromCode'),
+                                  value: inferAppIdIfOptional,
+                                ),
+                              ],
                             ],
-                          ],
-                          onValueChanges: (values, valid, isBuilding) {
-                            if (!isBuilding) {
-                              setState(() {
-                                inferAppIdIfOptional =
-                                    values['inferAppIdIfOptional'];
-                              });
-                            }
-                          },
-                        ),
-                      ],
-                      if (pickedSource != null &&
-                          pickedSource!.enforceTrackOnly) ...[
-                        const SizedBox(height: 8),
-                        GeneratedForm(
-                          tileMode: true,
-                          key: Key(
-                            '${pickedSource.runtimeType.toString()}-${pickedSource?.hostChanged.toString()}-${pickedSource?.hostIdenticalDespiteAnyChange.toString()}-appId',
+                            onValueChanges: (values, valid, isBuilding) {
+                              if (!isBuilding) {
+                                setState(() {
+                                  inferAppIdIfOptional =
+                                      values['inferAppIdIfOptional'];
+                                });
+                              }
+                            },
                           ),
-                          items: [
-                            [
-                              GeneratedFormTextField(
-                                'appId',
-                                label: '${tr('appId')} - ${tr('custom')}',
-                                required: false,
-                                additionalValidators: [
-                                  (value) {
-                                    if (value == null || value.isEmpty) {
+                        ],
+                        if (pickedSource != null &&
+                            pickedSource!.enforceTrackOnly) ...[
+                          const SizedBox(height: 8),
+                          GeneratedForm(
+                            tileMode: true,
+                            key: Key(
+                              '${pickedSource.runtimeType.toString()}-${pickedSource?.hostChanged.toString()}-${pickedSource?.hostIdenticalDespiteAnyChange.toString()}-appId',
+                            ),
+                            items: [
+                              [
+                                GeneratedFormTextField(
+                                  'appId',
+                                  label: '${tr('appId')} - ${tr('custom')}',
+                                  required: false,
+                                  additionalValidators: [
+                                    (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return null;
+                                      }
+                                      final isValid = RegExp(
+                                        r'^([A-Za-z]{1}[A-Za-z\d_]*\.)+[A-Za-z][A-Za-z\d_]*$',
+                                      ).hasMatch(value);
+                                      if (!isValid) {
+                                        return tr('invalidInput');
+                                      }
                                       return null;
-                                    }
-                                    final isValid = RegExp(
-                                      r'^([A-Za-z]{1}[A-Za-z\d_]*\.)+[A-Za-z][A-Za-z\d_]*$',
-                                    ).hasMatch(value);
-                                    if (!isValid) {
-                                      return tr('invalidInput');
-                                    }
-                                    return null;
-                                  },
-                                ],
-                              ),
+                                    },
+                                  ],
+                                ),
+                              ],
                             ],
-                          ],
-                          onValueChanges: (values, valid, isBuilding) {
-                            if (!isBuilding) {
-                              setState(() {
-                                additionalSettings['appId'] = values['appId'];
-                              });
-                            }
-                          },
-                        ),
+                            onValueChanges: (values, valid, isBuilding) {
+                              if (!isBuilding) {
+                                setState(() {
+                                  additionalSettings['appId'] = values['appId'];
+                                });
+                              }
+                            },
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
+                    ),
                   ),
                 ].withOwnPageStorage(),
               ),
@@ -1496,7 +1498,7 @@ class AddAppPageState extends State<AddAppPage> {
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const Spacer(),
-                      IconButton(
+                      AppIconButton(
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => Navigator.of(context).pop(),
                         visualDensity: VisualDensity.compact,
@@ -1512,7 +1514,7 @@ class AddAppPageState extends State<AddAppPage> {
           CustomAppBar(
             title: tr('addApp'),
             actions: [
-              IconButton(
+              AppIconButton(
                 icon: const Icon(Icons.import_export_rounded),
                 tooltip: tr('importExport'),
                 onPressed: () {

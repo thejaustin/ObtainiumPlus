@@ -462,6 +462,20 @@ class SettingsProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether the routine confirmations (mirror downloads, track-only apps,
+  /// bulk updates) are all switched off. Signature and downgrade protection
+  /// are separate and never part of this.
+  bool get fewerPrompts =>
+      hideAPKOriginWarning &&
+      hideTrackOnlyWarning &&
+      skipBulkUpdateConfirmation;
+
+  set fewerPrompts(bool fewer) {
+    hideAPKOriginWarning = fewer;
+    hideTrackOnlyWarning = fewer;
+    skipBulkUpdateConfirmation = fewer;
+  }
+
   String? getSettingString(String settingId) {
     if (secureKeys.contains(settingId)) {
       String? str = _secureCache[settingId];

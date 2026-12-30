@@ -20,6 +20,10 @@ class APKDetails {
   late String? releaseUrl;
   late List<MapEntry<String, String>> allAssetUrls;
   final Map<String, String>? assetSha256s;
+
+  /// SHA-1 hashes (lowercase hex) of the release's signing certificates, when
+  /// the source lists them.
+  final Set<String>? signerSha1s;
   final String? appId;
   final int? apkSizeBytes;
   final bool? isArchived;
@@ -34,6 +38,7 @@ class APKDetails {
     this.releaseUrl,
     this.allAssetUrls = const [],
     this.assetSha256s,
+    this.signerSha1s,
     this.appId,
     this.apkSizeBytes,
     this.isArchived,
@@ -49,6 +54,7 @@ class APKDetails {
     Object? releaseUrl = _sentinel,
     List<MapEntry<String, String>>? allAssetUrls,
     Map<String, String>? assetSha256s,
+    Set<String>? signerSha1s,
     Object? appId = _sentinel,
     Object? apkSizeBytes = _sentinel,
     Object? isArchived = _sentinel,
@@ -67,6 +73,7 @@ class APKDetails {
           : releaseUrl as String?,
       allAssetUrls: allAssetUrls ?? this.allAssetUrls,
       assetSha256s: assetSha256s ?? this.assetSha256s,
+      signerSha1s: signerSha1s ?? this.signerSha1s,
       appId: appId == _sentinel ? this.appId : appId as String?,
       apkSizeBytes: apkSizeBytes == _sentinel
           ? this.apkSizeBytes

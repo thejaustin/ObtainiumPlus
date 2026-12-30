@@ -10,6 +10,7 @@ import 'package:obtainium/utils/app_constants.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/app_sources/fdroid.dart';
 import 'package:obtainium/components/app_tile_skeleton.dart';
@@ -303,7 +304,7 @@ class DiscoverPageState extends State<DiscoverPage> {
             },
           ),
           actions: [
-            FilledButton(
+            AppFilledButton(
               onPressed: () => Navigator.pop(context),
               child: Text(tr('ok')),
             ),
@@ -369,7 +370,7 @@ class DiscoverPageState extends State<DiscoverPage> {
             ],
           ),
           isThreeLine: description.isNotEmpty,
-          trailing: FilledButton.tonal(
+          trailing: AppFilledButton.tonal(
             onPressed: () {
               AppHaptics.selectionClick();
               _openAddApp(url);
@@ -527,7 +528,7 @@ class DiscoverPageState extends State<DiscoverPage> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          FilledButton.tonal(
+                          AppFilledButton.tonal(
                             onPressed: () {
                               AppHaptics.selectionClick();
                               _openAddApp(url);
@@ -642,7 +643,7 @@ class DiscoverPageState extends State<DiscoverPage> {
                       focusNode: _searchFocusNode,
                       decoration: InputDecoration(
                         hintText: tr('searchSomeSourcesLabel'),
-                        prefixIcon: IconButton(
+                        prefixIcon: AppIconButton(
                           icon: const Icon(Icons.tune),
                           onPressed: () {
                             AppHaptics.selectionClick();
@@ -654,7 +655,7 @@ class DiscoverPageState extends State<DiscoverPage> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (searchQuery.isNotEmpty)
-                              IconButton(
+                              AppIconButton(
                                 icon: const Icon(Icons.clear),
                                 tooltip: tr('clear'),
                                 onPressed: () {
@@ -667,7 +668,7 @@ class DiscoverPageState extends State<DiscoverPage> {
                                   });
                                 },
                               ),
-                            IconButton(
+                            AppIconButton(
                               icon: const Icon(Icons.search),
                               tooltip: tr('search'),
                               onPressed: () {
@@ -813,7 +814,7 @@ class DiscoverPageState extends State<DiscoverPage> {
           SliverToBoxAdapter(
             child: DiscoverSectionHeader(
               title: tr('discoverSuggestedHeader'),
-              trailing: IconButton(
+              trailing: AppIconButton(
                 tooltip: isGridView ? tr('listView') : tr('gridView'),
                 icon: Icon(
                   isGridView
@@ -886,7 +887,7 @@ class DiscoverPageState extends State<DiscoverPage> {
                       ),
                     ),
                   const Spacer(),
-                  IconButton(
+                  AppIconButton(
                     tooltip: isGridView ? tr('listView') : tr('gridView'),
                     icon: Icon(
                       isGridView
@@ -985,7 +986,7 @@ class DiscoverPageState extends State<DiscoverPage> {
               child: ScaleTouchWrapper(
                 hapticOnPressDown: !_loadingMore,
                 scaleDownFactor: 0.96,
-                child: FilledButton.tonal(
+                child: AppFilledButton.tonal(
                   onPressed: _loadingMore ? null : _loadMoreBrowse,
                   child: _loadingMore
                       ? const SizedBox(

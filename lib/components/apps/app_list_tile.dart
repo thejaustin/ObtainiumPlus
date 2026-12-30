@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/utils/card_tint.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
@@ -18,6 +19,7 @@ import 'package:obtainium/components/app_grid_tile.dart'
     show AppIconActionBadge;
 import 'package:obtainium/components/glass_dialog.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
+import 'package:obtainium/utils/start_updates.dart';
 import 'package:obtainium/components/apps/tile_entrance.dart';
 
 class AppListTile extends StatefulWidget {
@@ -169,11 +171,9 @@ class _AppListTileState extends State<AppListTile>
               },
               child: Text(tr('markAsSame')),
             ),
-            FilledButton(
+            AppFilledButton(
               onPressed: () {
-                appsProvider.downloadAndInstallLatestApps([
-                  appInMemory.app.id,
-                ], context);
+                appsProvider.startUpdates([appInMemory.app.id], context);
                 Navigator.pop(ctx);
               },
               child: Text(tr('installAnyway')),
@@ -381,9 +381,7 @@ class _AppListTileState extends State<AppListTile>
                   isAmbiguous: isAmbiguous,
                   iconSize: 44,
                   onPressed: () {
-                    appsProvider.downloadAndInstallLatestApps([
-                      appInMemory.app.id,
-                    ], context);
+                    appsProvider.startUpdates([appInMemory.app.id], context);
                   },
                   onAmbiguous: showAmbiguousDialog,
                 ),
@@ -441,7 +439,7 @@ class _AppListTileState extends State<AppListTile>
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.88,
-            child: IconButton(
+            child: AppIconButton(
               visualDensity: isCompact
                   ? VisualDensity.compact
                   : VisualDensity.standard,
@@ -814,7 +812,7 @@ class _AppListTileState extends State<AppListTile>
                                   Expanded(
                                     child: Text(
                                       appInMemory.name,
-                                      maxLines: 1,
+                                      maxLines: plusSettings.plusAppNameLines,
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleMedium
@@ -964,14 +962,11 @@ class _AppListTileState extends State<AppListTile>
                                                             showAmbiguousDialog();
                                                           } else {
                                                             appsProvider
-                                                                .downloadAndInstallLatestApps(
-                                                                  [
-                                                                    appInMemory
-                                                                        .app
-                                                                        .id,
-                                                                  ],
-                                                                  context,
-                                                                );
+                                                                .startUpdates([
+                                                                  appInMemory
+                                                                      .app
+                                                                      .id,
+                                                                ], context);
                                                           }
                                                         },
                                                       )
@@ -1343,7 +1338,7 @@ class _AppListTileState extends State<AppListTile>
                                                 ),
                                                 if (downloadProgress >= 0) ...[
                                                   const SizedBox(width: 4),
-                                                  IconButton(
+                                                  AppIconButton(
                                                     padding: EdgeInsets.zero,
                                                     constraints:
                                                         const BoxConstraints(

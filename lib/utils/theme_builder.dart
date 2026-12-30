@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:obtainium/models/settings_enums.dart';
 import 'package:obtainium/utils/app_constants.dart';
+import 'package:obtainium/utils/material_ui_bridge.dart';
 
 /// Utility class for building Material 3 themes with consistent styling
 class ThemeBuilder {
@@ -14,6 +16,9 @@ class ThemeBuilder {
     double? cornerRadius,
     bool matchSystemMaterialStyle = false,
     bool isTV = false,
+    ButtonStyleMode buttonStyleMode = ButtonStyleMode.standard,
+    bool animateButtons = true,
+    double buttonMorphDepth = 0.5,
   }) {
     // "Match system Material style": follow the device look as closely as
     // possible — the (untouched) dynamic colour scheme, the system font, and
@@ -64,6 +69,18 @@ class ThemeBuilder {
     // Component themes (buttons, chips, dialogs...) apply their text styles
     // in place of the text theme, so each needs the family set explicitly.
     final fontFamily = useSystemFont ? 'SystemFont' : 'Montserrat';
+    final morph =
+        plusEnableMaterialExpressive &&
+            buttonStyleMode != ButtonStyleMode.standard
+        ? _ButtonMorph(
+            animated: animateButtons,
+            pressedScale: pressedButtonScale(
+              expressive: plusEnableMaterialExpressive,
+              mode: buttonStyleMode,
+              depth: buttonMorphDepth,
+            ),
+          )
+        : null;
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
@@ -209,29 +226,38 @@ class ThemeBuilder {
         plusEnableMaterialExpressive,
         fontFamily: fontFamily,
       ),
+      extensions: [
+        if (plusEnableMaterialExpressive &&
+            buttonStyleMode == ButtonStyleMode.expressiveWidgets)
+          MaterialUiButtons(tvFocusOverlay: tvFocus.overlay(0.4)),
+      ],
       elevatedButtonTheme: _buildElevatedButtonTheme(
         cornerRadius,
         plusEnableMaterialExpressive,
         tvFocus,
         fontFamily: fontFamily,
+        morph: morph,
       ),
       filledButtonTheme: _buildFilledButtonTheme(
         cornerRadius,
         plusEnableMaterialExpressive,
         tvFocus,
         fontFamily: fontFamily,
+        morph: morph,
       ),
       textButtonTheme: _buildTextButtonTheme(
         cornerRadius,
         plusEnableMaterialExpressive,
         tvFocus,
         fontFamily: fontFamily,
+        morph: morph,
       ),
       outlinedButtonTheme: _buildOutlinedButtonTheme(
         cornerRadius,
         plusEnableMaterialExpressive,
         tvFocus,
         fontFamily: fontFamily,
+        morph: morph,
       ),
       chipTheme: _buildChipTheme(
         colorScheme,
@@ -915,19 +941,24 @@ class ThemeBuilder {
     bool expressive,
     _TvFocus tvFocus, {
     String? fontFamily,
+    _ButtonMorph? morph,
   }) {
     return ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        overlayColor: tvFocus.enabled ? tvFocus.color(0.4) : null,
-        textStyle: TextStyle(
-          fontFamily: fontFamily,
-          fontWeight: expressive ? FontWeight.w700 : FontWeight.w600,
-          letterSpacing: expressive ? 0.1 : 0.2,
-        ),
-        shape: cornerRadius != null
-            ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
-            : const StadiumBorder(),
-      ),
+      style:
+          ElevatedButton.styleFrom(
+            overlayColor: tvFocus.enabled ? tvFocus.color(0.4) : null,
+            textStyle: TextStyle(
+              fontFamily: fontFamily,
+              fontWeight: expressive ? FontWeight.w700 : FontWeight.w600,
+              letterSpacing: expressive ? 0.1 : 0.2,
+            ),
+            shape: cornerRadius != null
+                ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
+                : const StadiumBorder(),
+          ).copyWith(
+            shape: _pressMorphShape(morph, cornerRadius),
+            animationDuration: morph?.animated == false ? Duration.zero : null,
+          ),
     );
   }
 
@@ -936,19 +967,24 @@ class ThemeBuilder {
     bool expressive,
     _TvFocus tvFocus, {
     String? fontFamily,
+    _ButtonMorph? morph,
   }) {
     return FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        overlayColor: tvFocus.enabled ? tvFocus.color(0.4) : null,
-        textStyle: TextStyle(
-          fontFamily: fontFamily,
-          fontWeight: expressive ? FontWeight.w700 : FontWeight.w600,
-          letterSpacing: expressive ? 0.1 : 0.2,
-        ),
-        shape: cornerRadius != null
-            ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
-            : const StadiumBorder(),
-      ),
+      style:
+          FilledButton.styleFrom(
+            overlayColor: tvFocus.enabled ? tvFocus.color(0.4) : null,
+            textStyle: TextStyle(
+              fontFamily: fontFamily,
+              fontWeight: expressive ? FontWeight.w700 : FontWeight.w600,
+              letterSpacing: expressive ? 0.1 : 0.2,
+            ),
+            shape: cornerRadius != null
+                ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
+                : const StadiumBorder(),
+          ).copyWith(
+            shape: _pressMorphShape(morph, cornerRadius),
+            animationDuration: morph?.animated == false ? Duration.zero : null,
+          ),
     );
   }
 
@@ -957,19 +993,24 @@ class ThemeBuilder {
     bool expressive,
     _TvFocus tvFocus, {
     String? fontFamily,
+    _ButtonMorph? morph,
   }) {
     return TextButtonThemeData(
-      style: TextButton.styleFrom(
-        overlayColor: tvFocus.enabled ? tvFocus.color(0.4) : null,
-        textStyle: TextStyle(
-          fontFamily: fontFamily,
-          fontWeight: expressive ? FontWeight.w700 : FontWeight.w600,
-          letterSpacing: expressive ? 0.1 : 0.2,
-        ),
-        shape: cornerRadius != null
-            ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
-            : const StadiumBorder(),
-      ),
+      style:
+          TextButton.styleFrom(
+            overlayColor: tvFocus.enabled ? tvFocus.color(0.4) : null,
+            textStyle: TextStyle(
+              fontFamily: fontFamily,
+              fontWeight: expressive ? FontWeight.w700 : FontWeight.w600,
+              letterSpacing: expressive ? 0.1 : 0.2,
+            ),
+            shape: cornerRadius != null
+                ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
+                : const StadiumBorder(),
+          ).copyWith(
+            shape: _pressMorphShape(morph, cornerRadius),
+            animationDuration: morph?.animated == false ? Duration.zero : null,
+          ),
     );
   }
 
@@ -978,19 +1019,24 @@ class ThemeBuilder {
     bool expressive,
     _TvFocus tvFocus, {
     String? fontFamily,
+    _ButtonMorph? morph,
   }) {
     return OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        overlayColor: tvFocus.enabled ? tvFocus.color(0.4) : null,
-        textStyle: TextStyle(
-          fontFamily: fontFamily,
-          fontWeight: expressive ? FontWeight.w700 : FontWeight.w600,
-          letterSpacing: expressive ? 0.1 : 0.2,
-        ),
-        shape: cornerRadius != null
-            ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
-            : const StadiumBorder(),
-      ),
+      style:
+          OutlinedButton.styleFrom(
+            overlayColor: tvFocus.enabled ? tvFocus.color(0.4) : null,
+            textStyle: TextStyle(
+              fontFamily: fontFamily,
+              fontWeight: expressive ? FontWeight.w700 : FontWeight.w600,
+              letterSpacing: expressive ? 0.1 : 0.2,
+            ),
+            shape: cornerRadius != null
+                ? _shape(expressive, cornerRadius.clamp(0.0, 24.0))
+                : const StadiumBorder(),
+          ).copyWith(
+            shape: _pressMorphShape(morph, cornerRadius),
+            animationDuration: morph?.animated == false ? Duration.zero : null,
+          ),
     );
   }
 
@@ -1009,6 +1055,40 @@ class ThemeBuilder {
     );
   }
 
+  /// Pressed button radius as a fraction of the rest radius; 1 means no morph.
+  /// Also feeds applyAppShapes, which rebuilds the button shapes.
+  static double pressedButtonScale({
+    required bool expressive,
+    required ButtonStyleMode mode,
+    required double depth,
+  }) {
+    if (!expressive) return 1;
+    return switch (mode) {
+      ButtonStyleMode.standard => 1,
+      ButtonStyleMode.pressMorph => 1 - depth.clamp(0.2, 0.9),
+      // The depth slider only shows for pressMorph; a hidden value must not
+      // change this mode.
+      ButtonStyleMode.expressiveWidgets => 0.5,
+    };
+  }
+
+  /// M3E buttons rest on the user's shape and morph to a tighter corner while
+  /// pressed. Both ends use the same border class so only the radius lerps;
+  /// mixing StadiumBorder with a superellipse would snap at t=0.5.
+  static WidgetStateProperty<OutlinedBorder?>? _pressMorphShape(
+    _ButtonMorph? morph,
+    double? cornerRadius,
+  ) {
+    if (morph == null) return null;
+    final rest = (cornerRadius ?? 24).clamp(0.0, 24.0);
+    final pressed = rest * morph.pressedScale;
+    if (pressed == rest) return null;
+    return WidgetStateProperty.resolveWith(
+      (states) =>
+          _shape(true, states.contains(WidgetState.pressed) ? pressed : rest),
+    );
+  }
+
   /// Squircle corners in expressive mode, plain rounded corners otherwise.
   static OutlinedBorder _shape(
     bool expressive,
@@ -1020,6 +1100,15 @@ class ThemeBuilder {
         ? RoundedSuperellipseBorder(borderRadius: borderRadius, side: side)
         : RoundedRectangleBorder(borderRadius: borderRadius, side: side);
   }
+}
+
+/// Press-morph settings for the M3E button themes.
+class _ButtonMorph {
+  const _ButtonMorph({required this.animated, required this.pressedScale});
+  final bool animated;
+
+  /// Pressed radius as a fraction of the rest radius.
+  final double pressedScale;
 }
 
 /// Strong focus overlays for TV, where the D-pad focus highlight is the only

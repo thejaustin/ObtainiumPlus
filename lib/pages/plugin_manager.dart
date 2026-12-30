@@ -1,5 +1,6 @@
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/custom_app_bar.dart';
 import 'package:provider/provider.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
@@ -202,7 +203,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (hasText)
-                            IconButton(
+                            AppIconButton(
                               icon: const Icon(Icons.clear, size: 18),
                               onPressed: () {
                                 _urlController.clear();
@@ -213,7 +214,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
                             child: ScaleTouchWrapper(
                               hapticOnPressDown: true,
                               scaleDownFactor: 0.90,
-                              child: IconButton.filledTonal(
+                              child: AppIconButton.filledTonal(
                                 icon: const Icon(Icons.download_rounded),
                                 onPressed: () {
                                   if (_urlController.text.isNotEmpty) {
@@ -318,7 +319,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
           trailing: ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.88,
-            child: IconButton.filledTonal(
+            child: AppIconButton.filledTonal(
               icon: Icon(Icons.delete_outline_rounded, color: cs.error),
               onPressed: () {
                 AppHaptics.heavyImpact();

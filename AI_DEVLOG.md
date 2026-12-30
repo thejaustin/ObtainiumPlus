@@ -7,6 +7,134 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-30 (after midnight) — Claude: silent install with the app closed, proven
+
+- Debug app killed, no screen: Android's scheduler started `FetchJobService` at 00:38:07 and Dicer went 1.7.4 -> 2.0.0 at 00:38:24 without a prompt (Shizuku). `am_proc_start` shows `bound-service`, no activity was created. The #486 blocker is cleared.
+- Android stopped the first job 2 s in with stopReason 4 (device state; the phone was hot). The check and install carried on because the process stayed alive. Open risk: a long download can be cut off if the process is killed after such a stop.
+- Grid at density 712 looked at on the hidden screen: the error pills are gone, but the second name line was cut in half. Small tiles now have a least height (`AppGridDelegate._minSmallHeight`) and the line height is rounded like the text layout. Test "very low tiles show every name line in full" fails without it.
+- VScreen gives NO_FRAME after a density change; `screencap -d <SurfaceFlinger id>` of the hidden display works.
+- Dicer uninstalled, `enableBackgroundUpdates` false and `updateInterval` 0 in the debug app.
+
+---
+
+## 2026-12-30 (night) — Claude: silent installs, grid tiles
+
+- **#486 must not merge until a silent background install is proven with the app closed** (owner raised it): the background check fix turns silent updates back on for everyone, they are on by default.
+- Partly proven in the debug app with a throwaway (Privacy Friendly Dicer 1.7.4 -> 2.0.0, Shizuku): opening the app started the background check, which installed the update without a prompt a few seconds after the app's screen closed. The process was still alive. Not proven: a job that starts with the app closed and installs.
+- That run also logged "BG update task timed out" about 16 s after the job was configured, while the install went on and finished. So Android may end the job early; the process can then be killed in the middle of longer downloads. Worth a look.
+- Grid tiles: with 5 columns and display density 712 every tile was an error pill (`clamp` with crossed limits in `app_grid_tile.dart`). On main too. Fixed in `84fa2ad43`, test fails without the fix. Full suite not run since, and not looked at on screen again.
+- Three name lines looked at in the grid on the hidden screen: fine. List view not looked at.
+
+---
+
+## 2026-12-30 (later) — Claude: background checks ran on an empty app list
+
+- Second cause, besides the missing headless registration: `2d3045bba` (2026-07-17) moved the check to `BackgroundUpdateService` and dropped `await appsProvider.loadApps()`. An `AppsProvider(isBg: true)` doesn't load the list itself, so every scheduled run had nothing to check and ended without an error. Same code path when the app is open; on `main` (p38) too.
+- Seen on dev-965: headless code started, finished 0.08 s later.
+- Fix: `loadAppsWithInstallState()` (waits for installed versions too), called in `_bgUpdateCheckImpl`. Tests: `test/background_loads_apps_test.dart`.
+- Proven in the debug app, process killed, job forced: 166 apps checked in about 13 s, "Updates available" notification shown. Android then stopped the job during the retry of 6 failed apps ("timed out"; thermal status had gone to 2, probably the reason), so that run did not reach the end.
+- Not tested: silent installs from the background. `enableBackgroundUpdates` is on by default, so they start happening again with this fix; it was switched off in the debug app for the test. A check waiting for its normal schedule (not forced) was not watched either.
+- Analyze 0 errors, full suite 1,107 passed. Pushed as `f518405d4`; dev-965 on the main app does not have this fix.
+
+---
+
+## 2026-12-30 — Claude: black screen on start fixed
+
+- Cause: `findStandardFormatsForVersion` in `lib/utils/version_utils.dart` compiled and ran every standard version pattern (thousands) on each call, several times per app, before the first frame (`_loadAppsPhase2`, `findAllPendingUpdates` from the widget data and from `HomePage.build`). `main` (p38) has the same code, so released builds are affected; it does not come from #486.
+- Fix: results kept per version shape (digit runs cut to three), patterns compiled on first use and skipped when their fixed text is missing. `test/standard_format_cache_test.dart` compares it with the plain method.
+- Measured in the debug app with the 166-app backup, cold start: longest freeze 639 skipped frames before, 97 and 207 (two starts) after; version matching is gone from the CPU profile. Release builds on the main app at 45C, longest freeze per cold start: dev-963 10.3 s and 9.9 s, dev-965 1.4 s, 0.3 s and 0.6 s (120 Hz).
+- The secure storage "bad base-64" error is still logged on every start in the debug app; it was not the cause of the freeze.
+- Profile method: start with `--ez enable-dart-profiling true --ez profile-startup true --ez disable-service-auth-codes true --ei vm-service-port 45678`, then fetch `getCpuSamples` over plain HTTP.
+- The debug app now holds a copy of the 166 apps with scheduled checks off. Its earlier data: `~/.cache/obtprof/debug-*-before.*`.
+- Analyze 0 errors, full suite 1,105 passed.
+- dev-965 (`2a30f0bee`, all #486 checks passed) is installed on the main app. The floating nav bar was looked at in the debug app with corner radius 5: fill, pill and centring are right.
+- Next: background check with the app closed on a cool phone (thermal status was 3), then widget, large text, 3 name lines, then ask for the #486 merge and post the #330 reply.
+
+---
+
+## 2026-12-29 (evening) — Claude: slow start (black screen), floating nav bar
+
+**Open, first after /clear: the app shows a black screen for 6-16 s on a cold start.** #486 must not merge before this is understood.
+- Reproduced on the main screen (dev-963, 166 apps, phone at 45C). The main thread runs at 100% CPU before the first frame, about 4.5-10 s, right after "FlutterSecureStorage: EncryptedSharedPreferences initialization failed ... bad base-64" and before BackgroundFetch.configure. A second freeze of 1-2 s follows.
+- Ruled out: the headless registration and longer app names (dev-961 is as slow, 10-13 s against 8-14 s), `App.fromJson` for all 166 apps (0.2 s in a test on the backup), uncompiled Java code (`cmd package compile -m speed`, no gain), missing-translation logging.
+- Not known: whether released p38 is as slow. It was not installed, because the backup holds no tokens and the bad base-64 error may concern saved logins. Ask the owner whether the GitHub token still says "Configured".
+- Next: import `/storage/emulated/0/Documents/Obtainium-backups/` into the separate debug app and take a CPU profile through the Dart VM service. The owner wants to do this one after /clear; it needs the main screen.
+
+**Background checks:** the fix is pushed (`33db302c2`, dev-963 installed, full suite passed in CI) but not proven on the phone. Android blocks the job while thermal status is 2 or more. Never `am kill` the app while the owner may be using it: that closed it on them once.
+
+**Floating nav bar:** fill was fixed at radius 32 and the pill at 18, only the clip followed the setting. All now use `AppShapes`; the pill is concentric (`PlusFloatingNavBar.pillRadius`). Brought over from Shizuku+: icons without a label centred (656b66787), height from the real label line height (7836baa2b), one label scale that fits the narrowest tab (6e6cc04ba), one screen reader stop per tab. The Settings page's own bottom bar gets its indicator shape from `applyAppShapes`. Not brought over: editing the bar in place (99fd25e21) and the bar styles. Tests: `test/plus_floating_nav_bar_test.dart`. Not looked at on the phone; no build has it yet.
+
+Then still to do: widget, large text and 3 name lines on the phone, the #486 merge, the #330 reply.
+
+---
+
+## 2026-12-29 (16:45) — Claude: background checks do nothing while the app is closed
+
+- `BackgroundFetch.registerHeadlessTask` was missing from `main()`. It is missing on main (p38) too, so released builds are affected; history points at the upstream 1.6.10 merge (`21ff96eaa`). The foreground-service mode has its own callback.
+- Seen on dev-961: the scheduled job started the closed app and finished in 0.13 s. Not yet proven on the phone that the fix cures it.
+- Fixed in `lib/main.dart` with `test/background_headless_registration_test.dart`. Analyze 0 errors, new test passes, full suite left to CI. Dev builds only start from `feature/deps-m3e-2026-12`, so push both branches.
+- dev-962 (53a7439e0, without this fix) is installed over the previous build; not opened yet.
+- Forced job (`cmd jobscheduler run -f <pkg> 999`) did not start: "Restricted due to: thermal", skin 45C. Needs thermal status below 2 or so.
+- Next: commit, push for a dev build, install, open once, close, force the job on a cool phone and check the app log. Then widget, large text, 3 name lines, then the #486 merge.
+
+---
+
+## 2026-12-29 (09:00) — Claude: dev-961 tested on the phone
+
+dev-961 (46bbc045b, head of PR #486) installed over p38 on the main app. The dev release tag points at main; the CI run shows the real commit.
+
+- Kept after the upgrade: 166 apps, GitHub token status "Configured". `flutter_secure_storage` is 10.3.4 on both sides, so its data did not migrate.
+- Updates offered went 16 -> 13; Termux is no longer offered.
+- Signing-key dialog appears for DNSNet (after one update check), "Don't install" closes it. "Try anyway" and bulk skip not tried.
+- Press squeeze slider: drag 50% -> 75%, kept after restart, reset works. Settings put back to Standard.
+- No entries in the crash log.
+- Title pill cut long names (Proton VPN and Proton Drive both read "Proton ..."). Fixed with `plusAppNameLines` (Settings > Home, 1-3, default 2) for grid and list. `AppGridDelegate` makes small tiles taller by the extra lines; `_TileName` shrinks text to 85% at most so a word isn't split. Checked on the phone in the debug app, grid and list, 5 columns.
+- Real update: bunnylock 2.1.0 -> 2.2.2 from GitHub with dev-961, about a minute on a hot phone. Importing a small JSON works too.
+- Full suite 1,095 passed; after a last one-line pill tweak only the grid and settings tests were re-run (74 passed).
+- Local debug APKs land in `~/build/app/outputs/flutter-apk/`, and `flutter build` wrongly says it produced none (global Gradle init script). `~/shizuku-build/app` is Hexodus's.
+- Backup (166 apps, 122 settings, no tokens): `/storage/emulated/0/Documents/Obtainium-backups/`. That is now the app's export folder; auto-export is off.
+- Not tested: background check, widget, 3 name lines, large text and category sections on the phone.
+- Next: owner's OK to merge #486 (starts a release), then post the #330 reply.
+
+---
+
+## 2026-12-29 (later) — Claude: "updates don't work" on Google Play mirror apps
+
+Checked on the phone with p38. Downloads from the mirror (`data.winudf.com`) and Shizuku installs both work: Harmonic 3.1.2 → 3.2.13 installed. Of the 13 mirror updates then on offer, 9 could never install:
+
+- **Older release** (Termux, MapComplete): version names like `release` or `googleplay.2026.10.09` can't be ordered, so they were offered. `resolveVersionOrdering` now compares the mirror's version code (in the APK file name) with the installed one first.
+- **Different signing key** (Key Mapper, DNSNet, Thor, blue music, Proton VPN, Lockdown Weather, Citizen, also Termux): installed from GitHub/F-Droid etc., mirror has another build. Now checked before downloading: the mirror API lists the signer's SHA-1 (`sign` in `version_list`), saved as `sourceSignerSha1s` and compared by `releaseSignerDiffers`. A single update asks (`DifferentSignerDialog`, with "try anyway" for rotated keys); a bulk update skips the app and says so; background updates skip it and log it. Needs one update check after installing before the signer is known. Not yet tried on the phone.
+- **Silent failures:** 20 update buttons (tiles, swipe, menus, dashboard, command centre) called `downloadAndInstallLatestApps` without handling errors. They now use `startUpdates` (`lib/utils/start_updates.dart`). Use it for any new update button.
+- Onboarding has a "Confirmations" page (`SettingsProvider.fewerPrompts`): mirror, track-only and bulk-update prompts. Default is still to ask.
+- `Session was abandoned` entries from Obtainium+ in `dumpsys package installs` are the pre-approval probe, not a failed install.
+- Dev build `dev-959` (331ef6813) was downloaded and verified (signer, SHA-256) but not installed; it lacks these fixes. Rollback APK for p38: `~/downloads/ObtainiumPlus/rollback-1.7.5-p38-installed.apk`.
+- Emulator Smoke fails on dev builds only because it looks for `app-x86_64-release.apk`; dev assets are named `Obtainium-Plus-Dev-x86_64-release.apk`.
+- Upstream candidates not ported: `android_package_installer` at `adb9656` (#3538, session leaks), #3571.
+- New grid option `plusUpdateTitlePill` ("Update pill on title"): slim pill around the name instead of the version pill, which hid the app name on 80dp tiles. On by default (user request); not yet looked at on the phone.
+- Full suite 1,085 passed, analyze 0 errors on this code.
+- Issue replies posted for #341, #342, #381, #216 and #339. #330 waits until #486 is released.
+- Next: new dev build with these fixes, install over p38, check saved logins, then merge #486.
+
+---
+
+## 2026-12-29 — Claude: Press squeeze slider and merge of origin/main
+
+**Where we left off** (branch `feat/upstream-deps-m3e-2026-12`, pushed as a feature branch, no PR yet):
+
+- Committed the "Press squeeze" slider (`plusButtonMorphDepth`) as `3650ba1e0`; fixed a compile error in its new shape test.
+- Merged origin/main (p38) as `5b7aa335f`; the only conflict was the import block of `lib/pages/system_updates.dart`.
+- After the merge: `analyze-live.sh` 0 errors (4 warnings); button shape test 5/5.
+- Then run on the merged code: translation shape, settings page, app variant, SHA-256 and Play Store mirror tests, 91 passed; analyze 0 errors.
+- `2266b7d33`: the slider's value no longer affects Material UI button mode, where the slider is hidden (button tests 6/6).
+- Next: build and try it on the phone (slider, dependency upgrades, saved credentials), then a PR to main.
+- Later that night, after Termux crashed: PR #486 is open. The saved review (`~/work/reviews/2026-12-29-obtainiumplus.md`) was right that press morph never ran in the app, because `applyAppShapes` replaced the shape; fixed with `pressedButtonScale`, and Standard is now the default.
+- Onboarding: introduction_screen 5 gives no Flutter Material/Scaffold, so list tiles broke and snackbars showed underneath; fixed, with a test that visits every page.
+- Checked on the phone with a debug build of `1735f48ac`: setup pages open without crashing, and a held button visibly tightens its corners. The full test suite passed (1,073). Saved login entries survived a debug-over-debug update.
+- Next: signed dev pre-release from `feature/deps-m3e-2026-12` (a `feature/` branch publishes a pre-release and leaves `main` alone; never dispatch `build-apk.yml` from another branch without `beta`, it can bump `main`). Install it over p38 and check saved logins before merging #486.
+- Local SDK is now `~/flutter` (3.47.7, Dart 3.13.5) via `~/.local/bin/flutter`. CLAUDE.md and `~/bin350/flutter` still point at the missing `~/flutter-3.50.1`.
+
+---
+
 ## 2026-11-20 — Antigravity: Workflow Review, ShizukuPlus Insights & Crash Sweep
 
 - **Workflow & Branch Analysis**:
@@ -1871,3 +1999,25 @@ Verified with `scripts/dev/check-syntax.sh` (parser-only, no local Flutter SDK) 
 - Left open on purpose: text-field drag null check (framework race), showMessage null check (dialog TV lookup made defensive, unconfirmed), NaN JSON (two raw jsonEncode calls made safe, source unconfirmed), ANRs (framework-only frames; the PNG one may predate 29b0f6074's off-main-thread icon loading, unproven).
 - Sentry `beforeSend` now drops MultiAppMultiError when it only says "app not found" / Shizuku installed separately (test in test/sentry_filter_test.dart).
 - CI: build runs in parallel with tests; a "Wait for Lint and Test" step gates the bump commit and release (push to release ~11m → ~8.5m). Docs/`*.md`/scripts/dev-only pushes skip the build. Gradle parallel/caching flags made the compile slower (270s → 348s, one sample) and were reverted. Emulator Smoke workflow (smoke.yml) installs the x86_64 release APK after each build.
+
+## 2026-12-08 — deps upgrade + M3E button style (branch feat/upstream-deps-m3e-2026-12, unpushed)
+- Upstream: nothing new (already at v1.7.5 / c570dccb0 parity). Deps: all minor upgrades plus 10 majors (sentry 10, notifications 23, file_picker 13, …). `flutter_secure_storage` pinned to ^10.3.4 on purpose: 11 drops the Jetpack backend and old ciphers with no migration, so saved GitHub/GitLab/Forgejo tokens would be lost. Revisit once most users have run a v10 build. `auth_provider` reads through `readSafe` (logs, treats as signed out).
+- M3E: new `ButtonStyleMode` (standard / pressMorph / expressiveWidgets), `plusButtonStyleMode` stored by name. pressMorph rests on the user's radius (clamped 24) and tightens to half on press, same border class at both ends so it lerps (stadium↔superellipse snaps); duration zero when enhanced animations are off. The first morph (ff66d1275) never ran in the app because `cornerRadius` is always set (default 28); fixed in aa4d8880b.
+- expressiveWidgets: `lib/components/common/app_buttons.dart` (`AppFilled/Elevated/Outlined/IconButton`, mirror Flutter ctors, convert `ButtonStyle` + `VisualDensity` to material_ui). The mode is carried by a `MaterialUiButtons` ThemeExtension that ThemeBuilder adds only when M3E is on and match-system is off (so match-system/upstream themes can't leak); the bridge sets `StyleVariant.material3Expressive` and copies only the TV focus overlay from it. TextButton stays Flutter's (no expressive variant). Call sites renamed mechanically (4c248b164); `pin_set_editor`/`pinned_certificates` import material_ui directly and were left alone.
+- Verified: analyze 0 errors, 1050 tests. NOT verified: on-device look of expressiveWidgets (dialogs, sheets, icon-button sizing/width variants); do a vscreen pass before release. Translations: 8 `buttonStyle*` keys added to every locale as English text.
+- Lesson: don't run `dart format test` wholesale (touched 8 unrelated test files; reverted).
+
+## 2026-12-13 to 2026-12-16 — SHA-256 mismatch, system scan, dev workflow (Antigravity; verified by Claude)
+- Stale digest bug: GitHub assets that reuse a filename (`app-release.apk`) were verified against an older release's hash. `assetSha256s` is now keyed by asset URL and replaced per release (c292743a). Verified on device with p38: Buge Files 1.16.18 -> 2.60.86 installed through the app, with the old filename-keyed hash still in its JSON before the update check.
+- System scan: inverted version check fixed, batched APKPure `get_app_update` queries, streamed results (e819ad2a). Verified on device with p38: 26 updates listed, results on screen within ~10 s (single run, upper bound from sampling, not a benchmark).
+- `.agents/` skills refreshed and a post-edit hook added (2c102462).
+- Found while testing: the "Checking for updates" banner collapsing shifts the app list, so a tap can land on the wrong app (a Buge Files tap started an AppManager download; the variant guard refused the install). Fix on branch feature/update-check-list-jump: `LayoutShiftSource` (banner, dashboard) + `SliverLayoutShiftGuard` (app list) ignore new taps while the list moves and for 300 ms after. The list still moves; floating the banner was rejected because it would cover the FAB / scroll-to-top buttons. Test: `test/layout_shift_guard_test.dart` (passes in CI).
+
+## 2026-12-16 — crash triage from Sentry (Claude)
+- Releases 1.7.5-p1..p17 reported to Sentry with no new issue types (crash reporting became opt-in in p17, so silence after that proves little). The bool/double family only appears up to 1.7.3-p15 and 1.6.17-p11.
+- The text-field null checks (4G/4H/4J/4R) were logged as a framework race; every one shares a session with a PageStorage crash (39/3A/4F). A TextField whose scrollable threw never builds its editable, so later gestures hit null. Same fix as the PageStorage family.
+- 5A: the earlier `isTV` change was a wrong diagnosis; the trace ends in Navigator.of from the OK button. Fixed with a mounted check, test/show_message_dialog_test.dart.
+- 5B: saveApps fetched every icon through android_package_manager (full-size PNG encode on the Android main thread). Now AppInstallService.getLabelAndIcon. 4T: android_system_font opens every font on the main thread; now MainActivity getSystemFontPath via runOffThread. Tests: test/off_main_thread_native_test.dart (Dart side only).
+- getInstalledPackageInfos (variant scan) also moved to runOffThread.
+- The list-jump tests (layout_shift_guard_test) passed in CI run 49736283153.
+- Still open: NaN JSON (2A/2B/4D) is thrown by the framework "while setting text input size and transform", so a NaN transform sits above a focused text field; widget not identified. ANRs 42/40/4S have no app frames. 5C (Material.of null, 1.6.17-p11, after an obtainium://add link) not reproduced.

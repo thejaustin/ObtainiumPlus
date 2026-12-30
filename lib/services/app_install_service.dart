@@ -387,6 +387,31 @@ class AppInstallService {
     return out;
   }
 
+  /// Label and icon of one installed package. Uses the background-thread
+  /// [getLabelsAndIcons]; the plugin encodes full-size PNGs on the Android main
+  /// thread and froze the app when saving many apps (OBTAINIUMPLUS-5B), so it
+  /// is only the fallback where our channel is missing (background isolate).
+  static Future<({String? label, Uint8List? icon})> getLabelAndIcon(
+    PackageInfo info,
+  ) async {
+    final packageName = info.packageName;
+    if (packageName != null) {
+      try {
+        final result = (await getLabelsAndIcons([packageName]))[packageName];
+        if (result != null) return result;
+      } catch (_) {}
+    }
+    String? label;
+    Uint8List? icon;
+    try {
+      icon = await info.applicationInfo?.getAppIcon();
+    } catch (_) {}
+    try {
+      label = await info.applicationInfo?.getAppLabel();
+    } catch (_) {}
+    return (label: label, icon: icon);
+  }
+
   /// Abandons leftover PackageInstaller sessions for [packageName] so a fresh
   /// install does not hit STATUS_FAILURE_CONFLICT. Returns how many were cleared.
   static Future<int> abandonStaleSessions(String packageName) async {

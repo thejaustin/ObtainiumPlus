@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
 import 'package:obtainium/components/settings/diagnostic_page_scaffold.dart';
@@ -162,9 +163,9 @@ class _PlayStoreInspectorPageState extends State<PlayStoreInspectorPage> {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.end,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
     ),
   );
@@ -182,7 +183,7 @@ class _PlayStoreInspectorPageState extends State<PlayStoreInspectorPage> {
       subtitle: tr('playInspectorSubtitle'),
       storageKey: 'play_inspector_scroll',
       actions: [
-        IconButton(
+        AppIconButton(
           tooltip: tr('playInspectorCopyJson'),
           icon: const Icon(Icons.data_object_rounded),
           onPressed: result == null ? null : _copyResultJson,
@@ -206,7 +207,7 @@ class _PlayStoreInspectorPageState extends State<PlayStoreInspectorPage> {
                   labelText: tr('appId'),
                   hintText: 'com.google.android.keep',
                   prefixIcon: const Icon(Icons.android_rounded),
-                  suffixIcon: IconButton(
+                  suffixIcon: AppIconButton(
                     tooltip: tr('playInspectorRun'),
                     icon: const Icon(Icons.search_rounded),
                     onPressed: _isLoading ? null : () => _inspectPackage(),
@@ -273,10 +274,7 @@ class _PlayStoreInspectorPageState extends State<PlayStoreInspectorPage> {
                 tr('playInspectorStatus'),
                 result['status']?.toString() ?? '-',
               ),
-              _metaRow(
-                tr('playInspectorSplits'),
-                '${_deliveryUrls.length}',
-              ),
+              _metaRow(tr('playInspectorSplits'), '${_deliveryUrls.length}'),
               if (notes != null && notes.isNotEmpty)
                 ListTile(
                   title: Text(tr('playInspectorReleaseNotes')),

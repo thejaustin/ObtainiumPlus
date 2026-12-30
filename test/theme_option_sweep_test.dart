@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:obtainium/models/settings_enums.dart';
 import 'package:obtainium/utils/theme_builder.dart';
 
 // Every theme option is switchable at runtime while Material widgets are on
@@ -14,6 +15,9 @@ void main() {
     cornerRadius: bits & 4 != 0 ? 8 : null,
     matchSystemMaterialStyle: bits & 8 != 0,
     isTV: bits & 16 != 0,
+    buttonStyleMode: bits & 32 != 0
+        ? ButtonStyleMode.pressMorph
+        : ButtonStyleMode.standard,
   );
 
   Widget app(int bits, Brightness b) => MaterialApp(
@@ -66,7 +70,7 @@ void main() {
       // Gray-code walk: consecutive themes differ in exactly one option.
       var prev = 0;
       await tester.pumpWidget(app(prev, b));
-      for (var i = 1; i < 32; i++) {
+      for (var i = 1; i < 64; i++) {
         final next = i ^ (i >> 1);
         await tester.pumpWidget(app(next, b));
         await tester.pump(const Duration(milliseconds: 400));
@@ -77,8 +81,8 @@ void main() {
         );
         prev = next;
       }
-      // And back to the start, flipping all five at once.
-      await tester.pumpWidget(app(31 ^ prev, b));
+      // And back to the start, flipping all six at once.
+      await tester.pumpWidget(app(63 ^ prev, b));
       await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);
     });

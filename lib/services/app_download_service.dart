@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:android_package_manager/android_package_manager.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/different_signer_dialog.dart';
 import 'package:obtainium/custom_errors.dart';
 import 'package:obtainium/models/app.dart';
 import 'package:obtainium/models/app_in_memory.dart';
 import 'package:obtainium/models/downloaded_artifact.dart';
-import 'package:obtainium/providers/logs_provider.dart';
+import 'package:obtainium/core/logging/app_logger.dart';
+import 'package:obtainium/providers/logs_provider.dart' hide AppLogger;
 import 'package:obtainium/providers/notifications_provider.dart';
 import 'package:obtainium/providers/settings_provider.dart';
 import 'package:obtainium/models/app_source.dart';
@@ -35,6 +37,7 @@ import 'package:obtainium/providers/behavior_settings_provider.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/providers/update_settings_provider.dart';
 
+import 'package:obtainium/utils/signing_cert_utils.dart';
 import 'package:obtainium/utils/source_utils.dart';
 
 /// Cache file stem for a downloaded asset; includes the target version so a
@@ -163,6 +166,7 @@ class AppDownloadService {
       checkUpdate: checkUpdate,
       confirmAppFileUrl: confirmAppFileUrl,
       canInstallSilently: canInstallSilently,
+      checkSigners: settingsProvider.verifySigningCertHashes,
       context: context,
     );
 
@@ -170,6 +174,13 @@ class AppDownloadService {
         preparationResult['appsToInstall'] as List<String>;
 
     MultiAppMultiError errors = MultiAppMultiError();
+    for (final id in preparationResult['otherSignerIds'] as List<String>) {
+      errors.add(
+        id,
+        ObtainiumError(tr('differentSignerSkipped')),
+        appName: apps[id]?.name,
+      );
+    }
     List<String> installedIds = [];
 
     // Installing a Shizuku provider restarts the binder the other installs
@@ -531,8 +542,7 @@ class AppDownloadService {
         int? total,
         double? speedBytesPerSec,
       ]) {
-        int? prog =
-            (progress == null || progress.isNaN || progress.isInfinite)
+        int? prog = (progress == null || progress.isNaN || progress.isInfinite)
             ? null
             : progress.ceil();
         if (apps[app.id] != null) {
@@ -848,9 +858,12 @@ class AppDownloadService {
     })
     confirmAppFileUrl,
     required Future<bool> Function(App) canInstallSilently,
+    required bool checkSigners,
     BuildContext? context,
   }) async {
     List<String> appsToInstall = [];
+    // Skipped by a bulk update because Android would refuse them.
+    final otherSignerIds = <String>[];
     List<String> trackOnlyAppsToUpdate = [];
     for (var id in appIds) {
       if (apps[id] == null) {
@@ -865,6 +878,25 @@ class AppDownloadService {
       if (refreshBeforeDownload) {
         await checkUpdate(apps[id]!.app.id, ignoreCache: true);
         if (apps[id] == null) continue;
+      }
+      // Before any other prompt or the download: Android refuses an update
+      // signed with another key, whichever installer is used.
+      if (!trackOnly &&
+          checkSigners &&
+          await releaseSignerDiffers(id, apps[id]!.app.additionalSettings)) {
+        if (context == null || !context.mounted) {
+          AppLogger.info('Skipping $id: the release has a different signer');
+          continue;
+        }
+        if (appIds.length > 1) {
+          otherSignerIds.add(id);
+          continue;
+        }
+        final tryAnyway = await showDialog<bool>(
+          context: context,
+          builder: (_) => DifferentSignerDialog(appName: apps[id]!.name),
+        );
+        if (tryAnyway != true || apps[id] == null) continue;
       }
       if (!trackOnly) {
         apkUrl = await confirmAppFileUrl(
@@ -911,7 +943,7 @@ class AppDownloadService {
         return a;
       }).toList(),
     );
-    return {'appsToInstall': appsToInstall};
+    return {'appsToInstall': appsToInstall, 'otherSignerIds': otherSignerIds};
   }
 
   static Future<Map<String, dynamic>> _processDownloadedArchive(

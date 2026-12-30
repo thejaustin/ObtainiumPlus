@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -118,7 +119,7 @@ class _AppDescriptionModalSheet extends StatelessWidget {
                   ScaleTouchWrapper(
                     hapticOnPressDown: true,
                     scaleDownFactor: 0.88,
-                    child: IconButton(
+                    child: AppIconButton(
                       icon: const Icon(Icons.copy_rounded, size: 20),
                       tooltip: tr('copyToClipboard'),
                       onPressed: () {
@@ -133,7 +134,7 @@ class _AppDescriptionModalSheet extends StatelessWidget {
                       },
                     ),
                   ),
-                  IconButton(
+                  AppIconButton(
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -374,7 +375,7 @@ class _AppDescriptionCardState extends State<AppDescriptionCard> {
                   ScaleTouchWrapper(
                     hapticOnPressDown: true,
                     scaleDownFactor: 0.90,
-                    child: IconButton(
+                    child: AppIconButton(
                       icon: const Icon(Icons.open_in_full_rounded, size: 18),
                       tooltip: 'Expand Description',
                       visualDensity: VisualDensity.compact,
@@ -390,7 +391,7 @@ class _AppDescriptionCardState extends State<AppDescriptionCard> {
                 ScaleTouchWrapper(
                   hapticOnPressDown: true,
                   scaleDownFactor: 0.90,
-                  child: IconButton(
+                  child: AppIconButton(
                     icon: const Icon(Icons.copy_rounded, size: 18),
                     tooltip: tr('copyToClipboard'),
                     visualDensity: VisualDensity.compact,
@@ -1050,7 +1051,7 @@ class _AppDescriptionCardState extends State<AppDescriptionCard> {
               ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.88,
-                child: IconButton(
+                child: AppIconButton(
                   icon: const Icon(Icons.refresh_rounded, size: 16),
                   visualDensity: VisualDensity.compact,
                   tooltip: 'Reload',
@@ -1060,7 +1061,7 @@ class _AppDescriptionCardState extends State<AppDescriptionCard> {
               ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.88,
-                child: IconButton(
+                child: AppIconButton(
                   icon: const Icon(Icons.open_in_browser_rounded, size: 16),
                   visualDensity: VisualDensity.compact,
                   tooltip: 'Open in Browser',

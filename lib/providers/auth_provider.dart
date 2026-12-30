@@ -132,10 +132,21 @@ class AuthProvider with ChangeNotifier {
     }
 
     // Email and tokens stored in encrypted secure storage — never in SharedPreferences
+    // A read that fails (unreadable legacy entry) must not break startup:
+    // treat it as signed out. Anonymous tokens are fetched again on demand.
+    Future<String?> readSafe(String key) async {
+      try {
+        return await _storage.read(key: key);
+      } catch (e) {
+        talker.warning('Could not read secure value $key: $e');
+        return null;
+      }
+    }
+
     final results = await Future.wait([
-      _storage.read(key: _kMicroGEmail),
-      _storage.read(key: _kAnonBundle),
-      _storage.read(key: _kPersonalBundle),
+      readSafe(_kMicroGEmail),
+      readSafe(_kAnonBundle),
+      readSafe(_kPersonalBundle),
     ]);
     _microGEmail = results[0];
 

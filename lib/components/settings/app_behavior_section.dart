@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/settings/connected_setting_container.dart';
 import 'package:obtainium/components/settings/expressive_settings_group.dart';
 import 'package:obtainium/components/settings/settings_sections.dart';
@@ -506,7 +507,7 @@ class AppBehaviorSection extends StatelessWidget {
                               ScaleTouchWrapper(
                                 hapticOnPressDown: true,
                                 scaleDownFactor: 0.94,
-                                child: FilledButton(
+                                child: AppFilledButton(
                                   onPressed: () {
                                     AppHaptics.selectionClick();
                                     Navigator.pop(context, true);

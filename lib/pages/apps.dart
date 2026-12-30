@@ -12,6 +12,7 @@ import 'package:obtainium/components/apps/tag_filter_bar.dart';
 import 'package:obtainium/components/apps/app_dashboard.dart';
 import 'package:obtainium/components/apps/app_changelog.dart' as changelog;
 import 'package:obtainium/components/common/contextual_tip.dart';
+import 'package:obtainium/components/common/layout_shift_guard.dart';
 import 'package:obtainium/components/add_app_sheet.dart';
 import 'package:obtainium/utils/app_utils.dart';
 import 'package:obtainium/components/empty_state.dart';
@@ -38,6 +39,7 @@ import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/apps/app_list_view.dart';
 import 'package:obtainium/components/sort_filter_panel.dart';
 import 'package:obtainium/components/custom_app_bar.dart';
@@ -61,6 +63,7 @@ import 'package:obtainium/components/category_editor_selector.dart';
 import 'package:obtainium/components/apps/category_sections.dart';
 import 'package:obtainium/models/app_in_memory.dart';
 import 'package:obtainium/components/ui_widgets.dart';
+import 'package:obtainium/utils/start_updates.dart';
 import 'package:obtainium/components/app_tile_skeleton.dart';
 
 class AppsPage extends StatefulWidget {
@@ -89,6 +92,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
   );
   Set<String> selectedAppIds = {};
   final GlobalKey _listStartKey = GlobalKey();
+  final LayoutShiftController _listShift = LayoutShiftController();
   String? activeTag;
 
   // Inline discover search state
@@ -242,6 +246,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
 
   @override
   void dispose() {
+    _listShift.dispose();
     scrollController.removeListener(_onScroll);
     scrollFabState.dispose();
     scrollController.dispose();
@@ -875,11 +880,11 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                   childCount: 12,
                   addRepaintBoundaries: false,
                 ),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columnCount,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: GridMetrics.childAspectRatio(
+                gridDelegate: AppGridDelegate.of(
+                  context,
+                  columnCount: columnCount,
+                  titleLines: plusSettings.plusAppNameLines,
+                  aspectRatio: GridMetrics.childAspectRatio(
                     columnCount: columnCount,
                     hasExtraDetails:
                         viewSettings.displayShowVersion ||
@@ -985,7 +990,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                             ScaleTouchWrapper(
                               hapticOnPressDown: true,
                               scaleDownFactor: 0.96,
-                              child: FilledButton.icon(
+                              child: AppFilledButton.icon(
                                 onPressed: () {
                                   AppHaptics.selectionClick();
                                   CommandCenter.show(
@@ -1002,7 +1007,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                           ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.96,
-                            child: OutlinedButton.icon(
+                            child: AppOutlinedButton.icon(
                               onPressed: () {
                                 AppHaptics.selectionClick();
                                 setState(() {
@@ -1053,7 +1058,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
       return ScaleTouchWrapper(
         scaleDownFactor: 0.92,
         hapticOnPressDown: !appsProvider.areDownloadsRunning(),
-        child: IconButton.filledTonal(
+        child: AppIconButton.filledTonal(
           visualDensity: VisualDensity.compact,
           style: IconButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.primaryContainer,
@@ -1915,7 +1920,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
       return [
         ScaleTouchWrapper(
           hapticOnPressDown: hasObtainWork,
-          child: IconButton(
+          child: AppIconButton(
             visualDensity: VisualDensity.compact,
             onPressed: getMassObtainFunction(),
             tooltip: selectedAppIds.isEmpty
@@ -1926,7 +1931,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
         ),
         ScaleTouchWrapper(
           hapticOnPressDown: selectedAppIds.isNotEmpty,
-          child: IconButton(
+          child: AppIconButton(
             visualDensity: VisualDensity.compact,
             onPressed: selectedAppIds.isEmpty
                 ? null
@@ -1943,7 +1948,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
         ),
         ScaleTouchWrapper(
           hapticOnPressDown: selectedAppIds.isNotEmpty,
-          child: IconButton(
+          child: AppIconButton(
             visualDensity: VisualDensity.compact,
             onPressed: selectedAppIds.isEmpty ? null : launchCategorizeDialog(),
             tooltip: tr('categorize'),
@@ -1952,7 +1957,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
         ),
         ScaleTouchWrapper(
           hapticOnPressDown: selectedAppIds.isNotEmpty,
-          child: IconButton(
+          child: AppIconButton(
             visualDensity: VisualDensity.compact,
             onPressed: selectedAppIds.isEmpty ? null : showMoreOptionsDialog,
             tooltip: tr('more'),
@@ -2053,7 +2058,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
             getSelectAllButton(),
             ScaleTouchWrapper(
               hapticOnPressDown: true,
-              child: IconButton(
+              child: AppIconButton(
                 color: colorScheme.primary,
                 style: const ButtonStyle(visualDensity: VisualDensity.compact),
                 tooltip: isFilterOff
@@ -2077,7 +2082,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
             ),
             ScaleTouchWrapper(
               hapticOnPressDown: true,
-              child: IconButton(
+              child: AppIconButton(
                 color: colorScheme.primary,
                 style: const ButtonStyle(visualDensity: VisualDensity.compact),
                 tooltip: isGrid ? tr('listView') : tr('gridView'),
@@ -2242,7 +2247,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                           ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.88,
-                            child: IconButton(
+                            child: AppIconButton(
                               icon: const Icon(Icons.search_rounded),
                               tooltip: tr('search'),
                               onPressed: () {
@@ -2262,7 +2267,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                                   hapticOnPressDown: true,
                                   scaleDownFactor: 0.88,
                                   child: refreshProgress == null
-                                      ? IconButton(
+                                      ? AppIconButton(
                                           onPressed: () {
                                             AppHaptics.selectionClick();
                                             _refreshIndicatorKey.currentState
@@ -2273,7 +2278,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                                           ),
                                           tooltip: tr('refresh'),
                                         )
-                                      : IconButton(
+                                      : AppIconButton(
                                           onPressed: () {
                                             AppHaptics.selectionClick();
                                             context
@@ -2313,7 +2318,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                         ScaleTouchWrapper(
                           hapticOnPressDown: true,
                           scaleDownFactor: 0.88,
-                          child: IconButton(
+                          child: AppIconButton(
                             icon: Icon(
                               viewSettings.globalViewMode == ViewMode.grid
                                   ? Icons.view_list_rounded
@@ -2337,7 +2342,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                         ScaleTouchWrapper(
                           hapticOnPressDown: true,
                           scaleDownFactor: 0.88,
-                          child: IconButton(
+                          child: AppIconButton(
                             icon: Icon(
                               filter.isIdenticalTo(
                                     neutralFilter,
@@ -2379,7 +2384,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                           ScaleTouchWrapper(
                             hapticOnPressDown: true,
                             scaleDownFactor: 0.88,
-                            child: IconButton(
+                            child: AppIconButton(
                               icon: const Icon(Icons.settings_rounded),
                               tooltip: tr('settings'),
                               onPressed: () {
@@ -2393,6 +2398,8 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                     const SliverToBoxAdapter(child: SideloadingNotice()),
                     if (plusSettings.plusEnableHomeDashboard)
                       SliverToBoxAdapter(
+                        child: LayoutShiftSource(
+                          controller: _listShift,
                         child: AppDashboard(
                           searchQuery: filter.nameFilter,
                           currentFilterMode: filter.statusFilter.isEmpty
@@ -2438,7 +2445,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                                           action: SnackBarAction(
                                             label: tr('install'),
                                             onPressed: () {
-                                              ap.downloadAndInstallLatestApps([
+                                              ap.startUpdates([
                                                 newApp.app.id,
                                               ], context);
                                             },
@@ -2458,7 +2465,13 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                           onCheckUpdates: refresh,
                         ),
                       ),
-                    const SliverToBoxAdapter(child: ActiveOperationsBanner()),
+                      ),
+                    SliverToBoxAdapter(
+                      child: LayoutShiftSource(
+                        controller: _listShift,
+                        child: const ActiveOperationsBanner(),
+                      ),
+                    ),
                     if (_activeDiscoverQuery == null &&
                         filter.nameFilter.isEmpty &&
                         selectedAppIds.isEmpty &&
@@ -2498,7 +2511,10 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                     if (_activeDiscoverQuery != null)
                       ..._buildDiscoverResultsSlivers(context, plusSettings)
                     else
-                      getDisplayedList(),
+                      SliverLayoutShiftGuard(
+                        controller: _listShift,
+                        sliver: getDisplayedList(),
+                      ),
                     // Read the inset inside this Scaffold: accounts for Home's
                     // nav bar (extendBody) + system gesture area + FAB clearance.
                     SliverToBoxAdapter(
@@ -2739,7 +2755,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
+                        AppIconButton(
                           icon: const Icon(Icons.tune_rounded),
                           tooltip: tr('advancedOptions'),
                           onPressed: () {
@@ -2759,7 +2775,7 @@ class AppsPageState extends State<AppsPage> with AutomaticKeepAliveClientMixin {
                             ),
                           )
                         else
-                          IconButton(
+                          AppIconButton(
                             icon: Icon(
                               Icons.add_circle_outline_rounded,
                               color: cs.primary,
@@ -3088,7 +3104,7 @@ class _BulkUpdateDialogState extends State<_BulkUpdateDialog> {
           },
           child: Text(tr('cancel')),
         ),
-        FilledButton(
+        AppFilledButton(
           onPressed: selectedIds.isEmpty
               ? null
               : () {

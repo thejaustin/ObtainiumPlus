@@ -147,6 +147,11 @@ class APKPure extends AppSource {
       AppNames(author, appName),
       releaseDate: releaseDate,
       changeLog: changeLog,
+      signerSha1s: {
+        for (final variant in versionVariants)
+          if (variant['sign'] case final List<dynamic> signers)
+            for (final signer in signers) signer.toString().toLowerCase(),
+      },
     );
   }
 

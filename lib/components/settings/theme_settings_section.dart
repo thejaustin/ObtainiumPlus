@@ -89,6 +89,7 @@ class ThemeSettingsSection extends StatelessWidget {
       ))
         _buildMatchSystemMaterialStyleToggle(context),
       if (_matches(tr('themeStyle'))) _buildThemeStyleDropdown(context),
+      if (_matches(tr('buttonStyle'))) _buildButtonStyleSelector(context),
       if (_matches(tr('colour')) || _matches(tr('selectColourShade')))
         _buildColorPicker(context),
     ];
@@ -562,6 +563,74 @@ class ThemeSettingsSection extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildButtonStyleSelector(BuildContext context) {
+    final plusSettings = context.watch<PlusSettingsProvider>();
+    final current = plusSettings.plusButtonStyleMode;
+    final themeSettings = context.watch<ThemeSettingsProvider>();
+    // Only the M3E ThemeBuilder path carries this; plain Obtainium style and
+    // "Match system Material style" use stock themes.
+    final available =
+        plusSettings.plusEnableMaterialExpressive &&
+        themeSettings.themeStyle.isExpressive &&
+        !(themeSettings.useMaterialYou &&
+            themeSettings.matchSystemMaterialStyle);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListTile(
+          leading: buildSettingsIconBadge(
+            context,
+            Icons.smart_button_rounded,
+            active: available,
+          ),
+          title: Text(
+            tr('buttonStyle'),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(
+            available
+                ? tr('buttonStyleDesc_${current.name}')
+                : tr('buttonStyleNeedsM3E'),
+          ),
+        ),
+        RadioGroup<ButtonStyleMode>(
+          groupValue: current,
+          onChanged: (ButtonStyleMode? next) {
+            if (!available || next == null || next == current) return;
+            AppHaptics.toggleOn();
+            plusSettings.plusButtonStyleMode = next;
+          },
+          child: Column(
+            children: [
+              for (final mode in ButtonStyleMode.values)
+                RadioListTile<ButtonStyleMode>(
+                  value: mode,
+                  enabled: available,
+                  title: Text(tr('buttonStyleName_${mode.name}')),
+                  subtitle: Text(tr('buttonStyleDesc_${mode.name}')),
+                ),
+            ],
+          ),
+        ),
+        if (available && current == ButtonStyleMode.pressMorph)
+          SettingsSliderTile(
+            icon: Icons.touch_app_rounded,
+            title: tr('buttonMorphDepth'),
+            value: plusSettings.plusButtonMorphDepth,
+            defaultValue: 0.5,
+            min: 0.2,
+            max: 0.9,
+            divisions: 14,
+            labelBuilder: (v) => '${(v * 100).round()}%',
+            onChanged: (val) => plusSettings.plusButtonMorphDepth = val,
+          ),
+        const SizedBox(height: 8),
+      ],
     );
   }
 

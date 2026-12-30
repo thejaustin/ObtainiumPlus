@@ -115,8 +115,6 @@ Everyone below wrote the text that is in the app today. Upstream (Obtainium) tra
 | Aliberk Sandıkçı | 1 | tr |
 | Павло Погонець | 1 | uk |
 
-Translators who work in [Crowdin](https://crowdin.com/project/obtainiumplus) are listed in `CROWDIN_CONTRIBUTORS.md`.
-
 ## By language
 
 | Language | Human | AI draft (unreviewed) | Still English |

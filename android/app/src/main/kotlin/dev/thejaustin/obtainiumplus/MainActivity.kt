@@ -833,6 +833,11 @@ class MainActivity : FlutterActivity() {
                             }
                         }
                     }
+                    "getSystemFontPath" -> runOffThread(
+                        work = { findSystemFontPath() },
+                        onSuccess = { result.success(it) },
+                        onError = { result.error("SYSTEM_FONT_FAILED", it.message, null) },
+                    )
                     "listUsersPrivileged" -> {
                         Thread {
                             val out = listUsersViaShizuku()
@@ -854,28 +859,11 @@ class MainActivity : FlutterActivity() {
                     }
                     "getInstalledPackageInfos" -> {
                         val packages = call.argument<List<String>>("packages") ?: emptyList()
-                        val out = HashMap<String, Map<String, Any?>>()
-                        for (pkg in packages) {
-                            try {
-                                val pInfo = packageManager.getPackageInfo(pkg, 0)
-                                val label = try {
-                                    pInfo.applicationInfo?.let {
-                                        packageManager.getApplicationLabel(it).toString()
-                                    }
-                                } catch (_: Exception) {
-                                    null
-                                }
-                                out[pkg] = mapOf(
-                                    "label" to (if (label.isNullOrEmpty()) pkg else label),
-                                    "versionName" to pInfo.versionName,
-                                )
-                            } catch (_: PackageManager.NameNotFoundException) {
-                                // Expected for absent variant candidates.
-                            } catch (_: Exception) {
-                                // Ignore inaccessible packages.
-                            }
-                        }
-                        result.success(out)
+                        runOffThread(
+                            work = { getInstalledPackageInfos(packages) },
+                            onSuccess = { result.success(it) },
+                            onError = { result.error("PACKAGE_INFO_FAILED", it.message, null) },
+                        )
                     }
                     "getInstallerPackageName" -> {
                         val target = call.argument<String>("packageName")
@@ -1052,6 +1040,64 @@ class MainActivity : FlutterActivity() {
     /// Single worker so picker batches don't pile up threads; the package
     /// manager and icon rendering run off the Android main thread.
     private val labelIconExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+
+    /// Label and version of each package that is installed; absent ones are
+    /// left out. Reading labels opens each APK, so call it off the main thread.
+    private fun getInstalledPackageInfos(
+        packages: List<String>,
+    ): Map<String, Map<String, Any?>> {
+        val out = HashMap<String, Map<String, Any?>>()
+        for (pkg in packages) {
+            try {
+                val info = packageManager.getPackageInfo(pkg, 0)
+                val label = try {
+                    info.applicationInfo?.let {
+                        packageManager.getApplicationLabel(it).toString()
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+                out[pkg] = mapOf(
+                    "label" to (if (label.isNullOrEmpty()) pkg else label),
+                    "versionName" to info.versionName,
+                )
+            } catch (_: Exception) {
+                // Not installed (expected for variant candidates) or inaccessible.
+            }
+        }
+        return out
+    }
+
+    /// File of the font the system currently uses, found by comparing metrics
+    /// (same method as the android_system_font plugin, minus the main thread).
+    private fun findSystemFontPath(): String {
+        val fallback = "/system/fonts/Roboto-Regular.ttf"
+        val skipped = setOf(fallback, "/system/fonts/DroidSansMono.ttf")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return fallback
+        fun metricsOf(face: android.graphics.Typeface) =
+            android.graphics.Paint().apply {
+                typeface = face
+                textSize = 100f
+            }.fontMetrics
+        fun close(a: Float, b: Float) = kotlin.math.abs(a - b) < 0.0001f
+        val target = metricsOf(android.graphics.Typeface.DEFAULT)
+        for (font in android.graphics.fonts.SystemFonts.getAvailableFonts()) {
+            val file = font.file ?: continue
+            if (file.absolutePath in skipped) continue
+            val m = try {
+                metricsOf(android.graphics.Typeface.createFromFile(file))
+            } catch (_: Exception) {
+                continue
+            }
+            if (close(target.ascent, m.ascent) && close(target.descent, m.descent) &&
+                close(target.leading, m.leading) && close(target.bottom, m.bottom) &&
+                close(target.top, m.top)
+            ) {
+                return file.absolutePath
+            }
+        }
+        return fallback
+    }
 
     /// Label + small PNG icon per package for the installed-apps picker. Icons
     /// are rendered at [sizePx] instead of full size, so each one is a few KB.

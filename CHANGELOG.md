@@ -4,10 +4,15 @@ All notable changes to Obtainium+ are documented in this file.
 
 ## [Unreleased]
 
+### 🎨 Appearance
+- **Button Style**: A new Button style setting (Settings → Theme) lets you choose how buttons look in the Material Expressive style. Standard keeps a fixed shape, Expressive (press morph) tightens a button's corners while you press it, and Expressive (Material UI buttons) uses the Material UI package's expressive buttons with their own shapes and states. Standard is the default; press morph follows your corner radius and animation settings, and a Press squeeze slider sets how far the corners tighten.
+
 ### 🌐 Languages
 - **Human Translations First**: Where nobody has translated a string yet, the app now shows English instead of an AI-written translation. If you'd rather see a translated string than English, turn on Machine translations in Settings, next to Language (applies after restarting the app). Human translations always take priority over machine ones, and translators are credited in `docs/TRANSLATION_CREDITS.md`.
 
 ### ⚡ Update Checks
+- **Much Faster Start With Many Apps**: With a long app list, Obtainium+ could show a black screen for several seconds every time it was opened from scratch, while it compared version names. That comparison is now nearly instant.
+- **Background Checks Work Again**: Scheduled update checks started, found an empty app list and stopped without checking anything, and did nothing at all if Obtainium+ was closed. They now check your apps whether or not the app is open. If background updates are turned on in Settings, updates that can install silently will do so again.
 - **Asks When Another Version Is Installed**: Before installing a build of an app that's already on your phone under another package name, Obtainium+ now asks instead of quietly adding a second copy. Examples are Shizuku+ and its drop-in "Shizuku" build, or an app's F-Droid and GitHub builds. You can replace the installed build (it's uninstalled only after the new one installs), keep the installed build and pick its file from the release, or keep both. "Don't ask again" remembers Keep both for that app. Background updates no longer install a second copy without asking; they wait and tell you to choose. You can turn the question off or forget your choices in Settings → Updates & Install.
 - **Smoother Scrolling in the Apps List**: App rows no longer fade in again every time they scroll back into view (rows near the top could sit blank for up to a third of a second). The fade now plays once, when the list first opens. When an install finishes and an app moves in the list, its row moves with it instead of flashing in again, and the progress banner stays put in the short gap between one app's install and the next download instead of collapsing and reopening.
 - **Faster, More Compatible Network Requests**: Update checks now go through Android's own network stack (embedded Cronet, no Google Play Services needed). Connections are reused across a check instead of reopened for every request, Android proxy settings apply, and certificates you've installed on the device (for a self-hosted or company server) are trusted. App downloads themselves still use the previous network code for now.
@@ -22,6 +27,8 @@ All notable changes to Obtainium+ are documented in this file.
 - **Smoother Update Progress**: The update-check bar and counter glide between steps instead of jumping, a live "N updates found" pill appears as updates turn up, and the progress strips on app tiles fade in and out. The bulk download bar also eases between steps.
 
 ### 🎨 Polish
+- **Grid Tiles Show on Large Display Sizes**: With many columns and a large display size, every tile in the grid could turn into a plain red shape instead of the app. Tiles now also keep enough height to show app names without cutting them off.
+- **Floating Navigation Bar Follows Your Corners**: The floating bar's background and the highlight behind the selected tab now follow your corner radius and shape settings. Icons without a label sit in the middle of the bar, long labels shrink to fit, the bar grows with large text, and screen readers announce each tab once.
 - **App Font Everywhere**: Buttons, chips, segmented buttons, dialogs, snackbars, tooltips, badges, input labels, the slider value bubble and the navigation bar now use the app's font (or your chosen system font). Before this fix, they used Android's default font, so they didn't match the rest of the app.
 - **Matching Shapes in Dialogs**: The time pickers in the update schedule and quiet hours dialogs, and the GitHub token check result, now follow your corner-radius setting and Material 3 Expressive shapes.
 - **Changelog Page Width**: On tablets and unfolded foldables, the changelog page now uses the same width as Settings.

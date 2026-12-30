@@ -242,9 +242,7 @@ SentryEvent? filterShizukuNoise(SentryEvent event, Hint hint) {
     }
   }
   if (event.extra != null) {
-    event = event.copyWith(
-      extra: sanitizeJsonValue(event.extra) as Map<String, dynamic>?,
-    );
+    event.extra = sanitizeJsonValue(event.extra) as Map<String, dynamic>?;
   }
   return event;
 }
@@ -265,7 +263,6 @@ void main() async {
   await SentryFlutter.init((options) {
     options.dsn = sentryDsn;
     options.tracesSampleRate = 0;
-    options.profilesSampleRate = 0;
     options.enableAutoSessionTracking = false;
     options.attachStacktrace = true;
     options.sendDefaultPii = false;
@@ -496,6 +493,8 @@ Future<void> _startObtainium() async {
   PaintingBinding.instance.imageCache.maximumSizeBytes = 256 * 1024 * 1024;
 
   FlutterForegroundTask.initCommunicationPort();
+  // Without this, background checks silently do nothing once the app is closed.
+  unawaited(BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask));
   runApp(
     MultiProvider(
       providers: [
@@ -562,11 +561,11 @@ class _ObtainiumState extends State<Obtainium> {
       if (interval == 0) {
         stopForegroundService();
         try {
-          BackgroundFetch.stop().catchError((_) => 0);
+          BackgroundFetch.stop().catchError((_) => false);
         } catch (_) {}
       } else if (useFG) {
         try {
-          BackgroundFetch.stop().catchError((_) => 0);
+          BackgroundFetch.stop().catchError((_) => false);
         } catch (_) {}
         startForegroundService(false);
       } else {
@@ -819,9 +818,24 @@ class _ObtainiumState extends State<Obtainium> {
         .select<UpdateSettingsProvider, (int, bool)>(
           (u) => (u.updateInterval, u.useFGService),
         );
-    final (plusEnableMaterialExpressive, plusGlobalCornerRadius) = context
-        .select<PlusSettingsProvider, (bool, double)>(
-          (p) => (p.plusEnableMaterialExpressive, p.plusGlobalCornerRadius),
+    final (
+      plusEnableMaterialExpressive,
+      plusGlobalCornerRadius,
+      buttonStyleMode,
+      animateButtons,
+      buttonMorphDepth,
+    ) = context
+        .select<
+          PlusSettingsProvider,
+          (bool, double, ButtonStyleMode, bool, double)
+        >(
+          (p) => (
+            p.plusEnableMaterialExpressive,
+            p.plusGlobalCornerRadius,
+            p.plusButtonStyleMode,
+            p.plusEnableEnhancedAnimations,
+            p.plusButtonMorphDepth,
+          ),
         );
     final (appShapes, customShapes) = context
         .select<PlusSettingsProvider, (AppShapes, bool)>(
@@ -968,6 +982,9 @@ class _ObtainiumState extends State<Obtainium> {
                   cornerRadius: plusGlobalCornerRadius,
                   matchSystemMaterialStyle: matchSystemStyle,
                   isTV: isTV,
+                  buttonStyleMode: buttonStyleMode,
+                  animateButtons: animateButtons,
+                  buttonMorphDepth: buttonMorphDepth,
                 )
               : buildUpstreamTheme(
                   scheme,
@@ -981,7 +998,20 @@ class _ObtainiumState extends State<Obtainium> {
           CardMetrics.activeFamily = applyShapes ? appShapes.family : null;
           ThemeData buildStyledTheme(ColorScheme scheme) {
             final t = buildBaseTheme(scheme);
-            return applyShapes ? applyAppShapes(t, appShapes) : t;
+            if (!applyShapes) return t;
+            return applyAppShapes(
+              t,
+              appShapes,
+              // "Match system style" uses a stock theme without the morph.
+              pressedButtonScale: ThemeBuilder.pressedButtonScale(
+                expressive:
+                    usesThemeBuilder &&
+                    !matchSystemStyle &&
+                    plusEnableMaterialExpressive,
+                mode: buttonStyleMode,
+                depth: buttonMorphDepth,
+              ),
+            );
           }
 
           return MaterialApp(

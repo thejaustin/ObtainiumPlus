@@ -8,6 +8,7 @@ import 'package:obtainium/utils/locale_utils.dart';
 import 'package:obtainium/core/logging/app_logger.dart';
 import 'package:obtainium/utils/app_id_utils.dart';
 import 'package:obtainium/models/settings_enums.dart';
+import 'package:obtainium/services/version_ordering.dart';
 import 'package:obtainium/services/privileged_ops_service.dart';
 import 'package:home_widget/home_widget.dart';
 // Manages state related to the list of Apps tracked by Obtainium,
@@ -1076,6 +1077,7 @@ class AppsProvider with ChangeNotifier {
     }
     if (viewSettingsProvider != null) viewSettings = viewSettingsProvider;
     logs = logsProvider ?? LogsProvider();
+    installedVersionCodeOf = (id) => apps[id]?.installedInfo?.versionCode;
     // Subscribe to changes in the app foreground status
     foregroundStream = FGBGEvents.instance.stream.asBroadcastStream();
     foregroundSubscription = foregroundStream?.listen((event) async {
@@ -1288,8 +1290,7 @@ class AppsProvider with ChangeNotifier {
         int? total,
         double? speedBytesPerSec,
       ]) {
-        int? prog =
-            (progress == null || progress.isNaN || progress.isInfinite)
+        int? prog = (progress == null || progress.isNaN || progress.isInfinite)
             ? null
             : progress.ceil();
         if (apps[app.id] != null) {
@@ -2244,7 +2245,17 @@ class AppsProvider with ChangeNotifier {
       notifyListeners();
     }
     // Phase 2 runs detached so the app list is immediately interactive.
-    unawaited(_loadAppsPhase2(singleId));
+    unawaited(_installStateLoad = _loadAppsPhase2(singleId));
+  }
+
+  Future<void>? _installStateLoad;
+
+  /// [loadApps], then waits until installed versions are known too. For the
+  /// background check, which has no UI to keep responsive and decides what to
+  /// update from the installed versions.
+  Future<void> loadAppsWithInstallState() async {
+    await loadApps();
+    await _installStateLoad;
   }
 
   /// Resume after >30 s in the background: app data only changes on disk if
@@ -2854,16 +2865,11 @@ class AppsProvider with ChangeNotifier {
                   _findInBulkInstalledMap(bulkInstalledMap, app.id))
             : await getInstalledInfo(app.id);
         Uint8List? icon = canReuse ? this.apps[app.id]!.icon : null;
-        if (!canReuse) {
-          try {
-            icon = await info?.applicationInfo?.getAppIcon();
-          } catch (_) {}
-          try {
-            final label = await info?.applicationInfo?.getAppLabel();
-            if (label != null && label.isNotEmpty) {
-              app.name = label;
-            }
-          } catch (_) {}
+        if (!canReuse && info != null) {
+          final details = await AppInstallService.getLabelAndIcon(info);
+          icon = details.icon;
+          final label = details.label;
+          if (label != null && label.isNotEmpty) app.name = label;
         }
         if (attemptToCorrectInstallStatus) {
           app = getCorrectedInstallStatusAppIfPossible(app, info) ?? app;

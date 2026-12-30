@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/components/tag_editor.dart';
 import 'package:obtainium/components/generated_form_renderer.dart';
@@ -411,7 +412,7 @@ class _AppPageState extends State<AppPage> {
                 spacing: 12,
                 children: [
                   Expanded(
-                    child: OutlinedButton(
+                    child: AppOutlinedButton(
                       style: ButtonStyle(
                         backgroundColor: WidgetStateProperty.fromMap({
                           WidgetState.disabled: colorScheme.onSurface
@@ -455,7 +456,7 @@ class _AppPageState extends State<AppPage> {
                     ),
                   ),
                   Expanded(
-                    child: FilledButton.tonal(
+                    child: AppFilledButton.tonal(
                       style: ButtonStyle(
                         elevation: WidgetStatePropertyAll(0),
                         textStyle: WidgetStatePropertyAll(
@@ -2165,7 +2166,7 @@ class _AppPageState extends State<AppPage> {
                 ScaleTouchWrapper(
                   hapticOnPressDown: app?.app.id != null,
                   scaleDownFactor: 0.92,
-                  child: IconButton.filledTonal(
+                  child: AppIconButton.filledTonal(
                     icon: const Icon(Icons.storefront_outlined),
                     tooltip: tr('openInStore'),
                     onPressed: app?.app.id != null
@@ -2506,7 +2507,7 @@ class _AppPageState extends State<AppPage> {
       );
     }
 
-    checkNowAction() => IconButton(
+    checkNowAction() => AppIconButton(
       icon: updating
           ? const SizedBox(
               width: 20,
@@ -2528,7 +2529,7 @@ class _AppPageState extends State<AppPage> {
     );
 
     appScreenAppBar() => AppBar(
-      leading: IconButton(
+      leading: AppIconButton(
         icon: const Icon(Icons.arrow_back),
         tooltip: tr('back'),
         onPressed: () {
@@ -2602,7 +2603,7 @@ class _AppPageState extends State<AppPage> {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 scrolledUnderElevation: 0,
-                leading: IconButton(
+                leading: AppIconButton(
                   icon: const Icon(Icons.close_rounded),
                   tooltip: tr('close'),
                   onPressed: () {
@@ -2619,7 +2620,7 @@ class _AppPageState extends State<AppPage> {
                 centerTitle: true,
                 actions: [
                   checkNowAction(),
-                  IconButton(
+                  AppIconButton(
                     icon: const Icon(Icons.hub_outlined),
                     tooltip: 'Local App & Variants',
                     onPressed: () {

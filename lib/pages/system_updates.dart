@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/components/empty_state.dart';
@@ -521,7 +522,7 @@ class _SystemUpdatesPageState extends State<SystemUpdatesPage> {
         ScaleTouchWrapper(
           hapticOnPressDown: true,
           scaleDownFactor: 0.90,
-          child: IconButton.filledTonal(
+          child: AppIconButton.filledTonal(
             onPressed: () {
               AppHaptics.selectionClick();
               onPressed();

@@ -6,7 +6,7 @@
 
 Android app updates straight from the source, with a gorgeous modern look and privacy-first features.
 
-Obtainium+ is an independent, privacy-focused version (fork) of the original **Obtainium** app. It allows you to download, install, and update Android apps directly from their developers (like GitHub, GitLab, or custom websites) rather than relying on a commercial app store. You get the latest updates instantly, without third-party tracking, middle-men, or telemetry.
+Obtainium+ is an independent, privacy-focused version (fork) of the original **Obtainium** app. It allows you to download, install, and update Android apps directly from their developers (like GitHub, GitLab, or custom websites) rather than relying on a commercial app store. You get the latest updates instantly, without ads, analytics, or middle-men.
 
 ---
 
@@ -63,11 +63,11 @@ Or, contribute some configurations to the website by creating a PR at [this repo
 | **One-Handed Ergonomics** | Fixed top app bar | Samsung OneUI-inspired collapsible header with fluid title shifting on pull-down and live contextual app & update status. |
 | **Navigation & Controls** | Fixed flat bottom bar | Optional floating frosted island dock, always-show labels, and floating action capsule on App Detail pages. |
 | **Card & Tile Customization** | Static list items | Customizable pinned app highlights, category accent ribbons, expressive update pills (↓ 2.4.0), and icon rim borders across List and Grid views. |
-| **Installer Engine** | Standard Shizuku/Root | Shizuku & ShizukuPlus Turbo mode with optimized binder IPC buffers, auto-fallback to package installer, and OEM device optimization hub. |
+| **Installer Engine** | Standard Shizuku/Root | Shizuku & Shizuku+ Turbo mode with optimized binder IPC buffers, auto-fallback to package installer, and OEM device optimization hub. |
 | **Play Store Mirroring** | Scrapes APK links | Secure, direct connections to Google Play mirrors using your own private servers (dispensers) or microG. |
 | **Troubleshooting & Logs** | Basic terminal logs | Built-in diagnostics screen, real-time logger, and local crash tracker to solve issues privately. |
 | **Instant Settings** | Requires app restarts to apply | Changes to look, feel, animations, and updates apply instantly as you tap them. |
-| **Privacy First** | Uses some default third-party servers | Completely tracking-free. No pre-configured server addresses to protect public servers and guarantee your privacy. |
+| **Privacy First** | Uses some default third-party servers | No ads or analytics. Crash reports are off unless you turn them on ([Privacy](docs/PRIVACY.md)). No pre-configured server addresses, to protect public servers. |
 
 ---
 
@@ -90,8 +90,8 @@ Customize your app list to your exact aesthetic:
 - **Icon Rim Borders**: Outlines around icon containers preventing transparent or white icons from bleeding into backgrounds.
 - **Stadium Pill Filter Chips**: Fully rounded chips on the tag and category filter bar.
 
-### ⚡ Shizuku / ShizukuPlus Turbo Engine & Device Tuning
-Bypass restrictive background app throttles and OEM installation blocks with native Shizuku and ShizukuPlus integration. Includes an OEM Device Compatibility & Performance hub with direct tuning shortcuts for Samsung (OneUI), Xiaomi (HyperOS/MIUI), OnePlus (OxygenOS), Vivo (Funtouch/OriginOS), Huawei (EMUI/HarmonyOS), Nothing OS, and Transsion devices.
+### ⚡ Shizuku / Shizuku+ Turbo Engine & Device Tuning
+Bypass restrictive background app throttles and OEM installation blocks with native Shizuku and Shizuku+ integration. Includes an OEM Device Compatibility & Performance hub with direct tuning shortcuts for Samsung (OneUI), Xiaomi (HyperOS/MIUI), OnePlus (OxygenOS), Vivo (Funtouch/OriginOS), Huawei (EMUI/HarmonyOS), Nothing OS, and Transsion devices.
 
 ### 🔒 Play Store Updates (Without a Google Account)
 Update apps that are normally only available on the Google Play Store. To respect public resources and guarantee your privacy, Obtainium+ includes absolutely no hidden tracking and does not ship with any pre-configured servers. You can easily hook in your own secure servers (like a self-hosted token dispenser) or microG profile.
@@ -103,7 +103,7 @@ If you check for updates on too many Play Store apps at once, Google might tempo
 Obtainium+ automatically detects other app stores installed on your device (like F-Droid, Aurora Store, or Droidify). You can set a default store to route update buttons automatically, or tap to open any app page directly in your preferred store.
 
 ### 🌐 Private Diagnostics & Troubleshooting
-If an app fails to update, you don't need to guess why. A built-in real-time logger captures network warnings, download errors, and system events. All crash statistics and error logs are stored safely on your device and are never sent to external servers.
+If an app fails to update, you don't need to guess why. A built-in real-time logger captures network warnings, download errors, and system events. Logs and crash records stay on your device unless you share them or turn on crash reports, which are off by default ([Privacy](docs/PRIVACY.md)).
 
 <details>
 <summary>🔧 Troubleshooting</summary>
@@ -124,6 +124,10 @@ If an app fails to update, you don't need to guess why. A built-in real-time log
   - Clearing app data and reinstalling
   - Ensuring your Android version meets the minimum requirement
   - Checking if you have the latest Google Play Services
+
+### "Different signing key" when updating
+- Android only installs an update signed with the same key as the installed app. A Google Play version often has a different key than the one from GitHub or F-Droid
+- Keep updating from the source you installed from. To switch, back up the app's data, uninstall it, then install the other version
 
 ### APK verification failures
 - If you see "Signature verification failed", ensure you haven't modified the APK after download
@@ -155,7 +159,8 @@ Obtainium+ is built on the shoulders of giants. We are deeply grateful to the or
 *   **[Talker](https://pub.dev/packages/talker):** Powers our real-time, user-friendly diagnostics and logging screen.
 *   **[Dynamic Color](https://pub.dev/packages/dynamic_color):** Enables the app interface to blend seamlessly with your Android system theme (Material You).
 *   **[Background Fetch](https://pub.dev/packages/background_fetch) & [Flutter Foreground Task](https://pub.dev/packages/flutter_foreground_task):** Power the reliable, battery-efficient background update checker.
-*   **Translators:** Obtainium+ is translated by volunteers, in Crowdin and through upstream Obtainium. Every human translator is listed in [docs/TRANSLATION_CREDITS.md](docs/TRANSLATION_CREDITS.md) and [docs/CROWDIN_CONTRIBUTORS.md](docs/CROWDIN_CONTRIBUTORS.md). Help translate: [Crowdin](https://crowdin.com/project/obtainiumplus).
+*   **Translators:** Obtainium+ is translated by volunteers, in Crowdin and through upstream Obtainium. Every human translator is listed in [docs/TRANSLATION_CREDITS.md](docs/TRANSLATION_CREDITS.md). Help translate: [Crowdin](https://crowdin.com/project/obtainiumplus).
+*   **Bug reporters:** Thank you to everyone who took the time to report a problem or suggest something: [@stavpup](https://github.com/stavpup), [@sahyadrix](https://github.com/sahyadrix), [@2ax4](https://github.com/2ax4), [@whyorean](https://github.com/whyorean), [@jairjacom](https://github.com/jairjacom), [@26heij](https://github.com/26heij), [@franco27](https://github.com/franco27), [@SilentNotes](https://github.com/SilentNotes), [@NripPrajapat](https://github.com/NripPrajapat) and [@ling0z0](https://github.com/ling0z0).
 *   **[Easy Localization](https://pub.dev/packages/easy_localization):** Manages translation assets to make the app accessible in dozens of languages.
 *   **[Sentry Flutter](https://pub.dev/packages/sentry_flutter):** Powers the opt-in crash reports (off by default; see [Privacy](docs/PRIVACY.md)).
 

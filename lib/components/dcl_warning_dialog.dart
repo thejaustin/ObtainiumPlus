@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 
 /// One-time explanation shown when Android blocks dynamic code loading and
 /// Obtainium+ therefore uses the dart:io network client.
@@ -34,7 +35,7 @@ class DclWarningDialog extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(tr('ok')),
         ),
-        FilledButton.tonal(
+        AppFilledButton.tonal(
           autofocus: autofocus,
           onPressed: () {
             Navigator.of(context).pop();

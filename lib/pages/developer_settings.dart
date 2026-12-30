@@ -4,6 +4,7 @@ import 'package:obtainium/components/settings/theme_settings_section.dart';
 import 'package:obtainium/pages/settings_subpage.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/utils/app_utils.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:obtainium/utils/logger.dart';
@@ -114,7 +115,7 @@ class DeveloperSettingsPage extends StatelessWidget {
                           ? ScaleTouchWrapper(
                               hapticOnPressDown: true,
                               scaleDownFactor: 0.88,
-                              child: IconButton(
+                              child: AppIconButton(
                                 icon: const Icon(Icons.link_off),
                                 tooltip: tr('removeLinkedAccount'),
                                 onPressed: () async {
@@ -519,7 +520,7 @@ class DeveloperSettingsPage extends StatelessWidget {
                               ScaleTouchWrapper(
                                 hapticOnPressDown: true,
                                 scaleDownFactor: 0.94,
-                                child: FilledButton(
+                                child: AppFilledButton(
                                   onPressed: () => Navigator.pop(context),
                                   child: Text(tr('close')),
                                 ),
@@ -962,7 +963,7 @@ class DeveloperSettingsPage extends StatelessWidget {
                   ScaleTouchWrapper(
                     hapticOnPressDown: true,
                     scaleDownFactor: 0.94,
-                    child: FilledButton(
+                    child: AppFilledButton(
                       onPressed: () => Navigator.pop(context, true),
                       child: Text(tr('install')),
                     ),
@@ -1202,7 +1203,7 @@ class _SpoofingManagerSheetState extends State<_SpoofingManagerSheet> {
             trailing: ScaleTouchWrapper(
               hapticOnPressDown: true,
               scaleDownFactor: 0.88,
-              child: IconButton(
+              child: AppIconButton(
                 icon: const Icon(Icons.refresh),
                 tooltip: tr('refresh'),
                 onPressed: _getGsfId,
@@ -1339,7 +1340,7 @@ class _DispenserManagerSheetState extends State<_DispenserManagerSheet> {
                           ScaleTouchWrapper(
                             hapticOnPressDown: !_isLoading,
                             scaleDownFactor: 0.88,
-                            child: IconButton(
+                            child: AppIconButton(
                               icon: const Icon(Icons.delete_outline),
                               tooltip: tr('remove'),
                               onPressed: () => authProvider.removeDispenser(d),
@@ -1359,7 +1360,7 @@ class _DispenserManagerSheetState extends State<_DispenserManagerSheet> {
             controller: _controller,
             decoration: InputDecoration(
               labelText: tr('addDispenserUrl'),
-              suffixIcon: IconButton(
+              suffixIcon: AppIconButton(
                 icon: const Icon(Icons.add),
                 tooltip: tr('add'),
                 onPressed: () async {
@@ -1434,7 +1435,7 @@ Future<void> checkAndPromptBanWarnings(BuildContext context) async {
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.94,
-            child: FilledButton(
+            child: AppFilledButton(
               onPressed: () => Navigator.pop(context, true),
               child: Text(tr('enable')),
             ),

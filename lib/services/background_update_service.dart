@@ -66,8 +66,10 @@ class BackgroundUpdateService {
     NotificationsProvider notificationsProvider = NotificationsProvider();
     AppsProvider appsProvider = AppsProvider(isBg: true);
     _activeProvider = appsProvider;
-    await appsProvider
-        .initializationDone; // Ensure directories and apps are loaded
+    await appsProvider.initializationDone;
+    // A background provider doesn't load the app list by itself. Without this
+    // the run finds nothing to check and ends without an error.
+    await appsProvider.loadAppsWithInstallState();
     await notificationsProvider.initialize();
 
     Map<String, dynamic>? currentParams = initialParams;

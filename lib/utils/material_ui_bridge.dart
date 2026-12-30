@@ -15,11 +15,47 @@ class MaterialUiThemeBridge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return mui.Theme(data: materialUiThemeFrom(theme), child: child);
+    return mui.Theme(
+      data: materialUiThemeFrom(
+        theme,
+        buttons: theme.extension<MaterialUiButtons>(),
+      ),
+      child: child,
+    );
   }
 }
 
-mui.ThemeData materialUiThemeFrom(ThemeData theme) {
+/// Present on the app theme only while the Material UI button style is active
+/// (M3E on, "Match system Material style" off); [AppFilledButton] and friends
+/// and [MaterialUiThemeBridge] key off it, so no other theme path can leak.
+class MaterialUiButtons extends ThemeExtension<MaterialUiButtons> {
+  const MaterialUiButtons({this.tvFocusOverlay});
+
+  final WidgetStateProperty<Color?>? tvFocusOverlay;
+
+  @override
+  MaterialUiButtons copyWith({WidgetStateProperty<Color?>? tvFocusOverlay}) =>
+      MaterialUiButtons(tvFocusOverlay: tvFocusOverlay ?? this.tvFocusOverlay);
+
+  @override
+  MaterialUiButtons lerp(MaterialUiButtons? other, double t) =>
+      t < 0.5 ? this : (other ?? this);
+}
+
+/// Whether Material UI expressive buttons should be built under [context].
+bool useMaterialUiButtons(BuildContext context) =>
+    Theme.of(context).extension<MaterialUiButtons>() != null;
+
+const _expressive = mui.StyleVariant.material3Expressive;
+
+mui.ThemeData materialUiThemeFrom(
+  ThemeData theme, {
+  MaterialUiButtons? buttons,
+}) {
+  final expressiveButtons = buttons != null;
+  // Material UI buttons never see the Flutter button themes, so carry over
+  // only the TV focus overlay (not shape/text, which would undo the variant).
+  final tvStyle = mui.ButtonStyle(overlayColor: buttons?.tvFocusOverlay);
   final c = theme.colorScheme;
   return mui.ThemeData(
     useMaterial3: true,
@@ -72,6 +108,18 @@ mui.ThemeData materialUiThemeFrom(ThemeData theme) {
       inversePrimary: c.inversePrimary,
       surfaceTint: c.surfaceTint,
     ),
+    filledButtonTheme: expressiveButtons
+        ? mui.FilledButtonThemeData(variant: _expressive, style: tvStyle)
+        : null,
+    elevatedButtonTheme: expressiveButtons
+        ? mui.ElevatedButtonThemeData(variant: _expressive, style: tvStyle)
+        : null,
+    outlinedButtonTheme: expressiveButtons
+        ? mui.OutlinedButtonThemeData(variant: _expressive, style: tvStyle)
+        : null,
+    iconButtonTheme: expressiveButtons
+        ? mui.IconButtonThemeData(variant: _expressive, style: tvStyle)
+        : null,
     canvasColor: theme.canvasColor,
     scaffoldBackgroundColor: theme.scaffoldBackgroundColor,
     fontFamily: theme.textTheme.bodyMedium?.fontFamily,

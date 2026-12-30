@@ -3,6 +3,7 @@ import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/glass_dialog.dart';
 import 'package:obtainium/components/settings/connected_setting_container.dart';
 import 'package:obtainium/components/settings/expressive_settings_group.dart';
@@ -398,7 +399,7 @@ class UpdateSettingsSection extends StatelessWidget {
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.94,
-            child: FilledButton.tonalIcon(
+            child: AppFilledButton.tonalIcon(
               onPressed: () {
                 AppHaptics.selectionClick();
                 AppInstallService.openXiaomiAutostartSettings();
@@ -411,7 +412,7 @@ class UpdateSettingsSection extends StatelessWidget {
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.94,
-            child: FilledButton.tonalIcon(
+            child: AppFilledButton.tonalIcon(
               onPressed: () {
                 AppHaptics.selectionClick();
                 AppInstallService.openXiaomiBatterySaverSettings();
@@ -426,7 +427,7 @@ class UpdateSettingsSection extends StatelessWidget {
         ScaleTouchWrapper(
           hapticOnPressDown: true,
           scaleDownFactor: 0.94,
-          child: FilledButton(
+          child: AppFilledButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(tr('ok')),
           ),
@@ -647,7 +648,7 @@ class UpdateSettingsSection extends StatelessWidget {
                                   ScaleTouchWrapper(
                                     hapticOnPressDown: true,
                                     scaleDownFactor: 0.94,
-                                    child: FilledButton(
+                                    child: AppFilledButton(
                                       onPressed: () {
                                         updateSettings.obtainiumReleaseChannel =
                                             'dev';
@@ -1142,7 +1143,7 @@ class UpdateSettingsSection extends StatelessWidget {
             ScaleTouchWrapper(
               hapticOnPressDown: true,
               scaleDownFactor: 0.94,
-              child: FilledButton(
+              child: AppFilledButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(tr('done')),
               ),
@@ -1249,7 +1250,7 @@ class UpdateSettingsSection extends StatelessWidget {
             ScaleTouchWrapper(
               hapticOnPressDown: true,
               scaleDownFactor: 0.94,
-              child: FilledButton(
+              child: AppFilledButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(tr('done')),
               ),
@@ -1322,7 +1323,7 @@ class _RunBgUpdateCheckNowButtonState
       child: ScaleTouchWrapper(
         hapticOnPressDown: !_isRunning,
         scaleDownFactor: 0.96,
-        child: FilledButton.tonal(
+        child: AppFilledButton.tonal(
           onPressed: _isRunning ? null : _trigger,
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(44),

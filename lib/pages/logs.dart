@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/expressive_progress_indicator.dart';
 import 'package:obtainium/components/ui_widgets.dart';
 import 'package:obtainium/core/logging/app_log_db.dart';
@@ -201,7 +202,7 @@ class _LogsPageState extends State<LogsPage> {
             ScaleTouchWrapper(
               hapticOnPressDown: hasLogs,
               scaleDownFactor: 0.88,
-              child: IconButton(
+              child: AppIconButton(
                 onPressed: hasLogs
                     ? () {
                         AppHaptics.selectionClick();
@@ -214,7 +215,7 @@ class _LogsPageState extends State<LogsPage> {
             ScaleTouchWrapper(
               hapticOnPressDown: hasLogs,
               scaleDownFactor: 0.88,
-              child: IconButton(
+              child: AppIconButton(
                 onPressed: hasLogs
                     ? () {
                         AppHaptics.selectionClick();
@@ -251,7 +252,7 @@ class _LogsPageState extends State<LogsPage> {
               ScaleTouchWrapper(
                 hapticOnPressDown: hasLogs,
                 scaleDownFactor: 0.88,
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: hasLogs
                       ? () {
                           AppHaptics.selectionClick();
@@ -266,7 +267,7 @@ class _LogsPageState extends State<LogsPage> {
               ScaleTouchWrapper(
                 hapticOnPressDown: hasLogs,
                 scaleDownFactor: 0.88,
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: hasLogs
                       ? () {
                           AppHaptics.selectionClick();
@@ -280,7 +281,7 @@ class _LogsPageState extends State<LogsPage> {
             ScaleTouchWrapper(
               hapticOnPressDown: hasLogs,
               scaleDownFactor: 0.88,
-              child: IconButton(
+              child: AppIconButton(
                 onPressed: hasLogs
                     ? () {
                         AppHaptics.selectionClick();

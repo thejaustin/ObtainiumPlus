@@ -6,6 +6,7 @@ import 'package:obtainium/utils/haptic_utils.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
 import 'package:obtainium/utils/app_constants.dart';
@@ -189,7 +190,7 @@ Future<List<String>?> showTagEditor({
                                                 Icons.tag_outlined,
                                               ),
                                               suffixIcon: hasText
-                                                  ? IconButton(
+                                                  ? AppIconButton(
                                                       icon: const Icon(
                                                         Icons.clear,
                                                         size: 18,
@@ -223,7 +224,7 @@ Future<List<String>?> showTagEditor({
                                   ScaleTouchWrapper(
                                     scaleDownFactor: 0.92,
                                     hapticOnPressDown: true,
-                                    child: IconButton.filled(
+                                    child: AppIconButton.filled(
                                       icon: const Icon(Icons.add),
                                       tooltip: tr('add'),
                                       onPressed: () {
@@ -406,7 +407,7 @@ Widget _buildActions(BuildContext context, List<String> selectedTags) {
         ScaleTouchWrapper(
           hapticOnPressDown: true,
           scaleDownFactor: 0.94,
-          child: FilledButton(
+          child: AppFilledButton(
             onPressed: () {
               AppHaptics.selectionClick();
               Navigator.pop(context, selectedTags);

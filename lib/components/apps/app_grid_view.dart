@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/utils/motion.dart';
 import 'package:obtainium/components/app_grid_tile.dart';
 import 'package:obtainium/components/apps/app_actions_context_menu.dart';
@@ -326,11 +327,11 @@ class _AppGridViewState extends State<AppGridView> {
       return i < 0 ? null : i;
     }
 
-    final gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: columnCount,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: aspectRatio,
+    final gridDelegate = AppGridDelegate.of(
+      context,
+      columnCount: columnCount,
+      aspectRatio: aspectRatio,
+      titleLines: plusSettings.plusAppNameLines,
     );
 
     // If no pinned apps exist, render standard clean grid
@@ -364,7 +365,7 @@ class _AppGridViewState extends State<AppGridView> {
               trailingAction: pinnedApps.length > 1
                   ? ScaleTouchWrapper(
                       scaleDownFactor: 0.94,
-                      child: FilledButton.tonalIcon(
+                      child: AppFilledButton.tonalIcon(
                         onPressed: () {
                           AppHaptics.selectionClick();
                           setState(() => _isReordering = !_isReordering);

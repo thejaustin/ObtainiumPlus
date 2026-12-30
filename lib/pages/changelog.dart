@@ -1,6 +1,7 @@
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/changelog/changelog_timeline.dart';
 import 'package:obtainium/components/common/conditional_blur.dart';
 import 'package:obtainium/providers/plus_settings_provider.dart';
@@ -74,7 +75,7 @@ class _ChangelogPageState extends State<ChangelogPage> {
       appBar: AppBar(
         title: Text(tr('viewChangelog')),
         actions: [
-          IconButton(
+          AppIconButton(
             icon: const Icon(Icons.open_in_new_rounded),
             tooltip: 'GitHub Releases',
             onPressed: () => launchUrlString(
@@ -222,7 +223,7 @@ class _WhatsNewSheetState extends State<_WhatsNewSheet> {
           ScaleTouchWrapper(
             hapticOnPressDown: true,
             scaleDownFactor: 0.88,
-            child: IconButton(
+            child: AppIconButton(
               icon: const Icon(Icons.close_rounded),
               onPressed: () => Navigator.pop(context),
               visualDensity: VisualDensity.compact,
@@ -252,7 +253,7 @@ class _WhatsNewSheetState extends State<_WhatsNewSheet> {
               child: ScaleTouchWrapper(
                 hapticOnPressDown: true,
                 scaleDownFactor: 0.94,
-                child: OutlinedButton.icon(
+                child: AppOutlinedButton.icon(
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
                   label: const Text('GitHub Releases'),
                   onPressed: () {
@@ -268,7 +269,7 @@ class _WhatsNewSheetState extends State<_WhatsNewSheet> {
             ScaleTouchWrapper(
               hapticOnPressDown: true,
               scaleDownFactor: 0.94,
-              child: FilledButton(
+              child: AppFilledButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(tr('ok')),
               ),

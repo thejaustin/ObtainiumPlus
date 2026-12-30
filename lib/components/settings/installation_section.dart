@@ -1,6 +1,7 @@
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/device_optimization_sheet.dart';
 import 'package:obtainium/components/settings/connected_setting_container.dart';
 import 'package:obtainium/components/settings/app_behavior_section.dart';
@@ -316,7 +317,7 @@ class _InstallationSectionState extends State<InstallationSection>
                   );
                 },
               ),
-              trailing: FilledButton.tonalIcon(
+              trailing: AppFilledButton.tonalIcon(
                 style: FilledButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1051,7 +1052,7 @@ class _InstallationSectionState extends State<InstallationSection>
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : FilledButton.tonal(
+                              : AppFilledButton.tonal(
                                   style: FilledButton.styleFrom(
                                     visualDensity: VisualDensity.compact,
                                     padding: const EdgeInsets.symmetric(

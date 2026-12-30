@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/utils/app_shapes.dart';
 import 'package:obtainium/components/common/conditional_blur.dart';
 import 'package:obtainium/components/common/drag_handle.dart';
@@ -203,7 +204,7 @@ class _AppVariantsSheetState extends State<_AppVariantsSheet> {
                           ],
                         ),
                       ),
-                      IconButton(
+                      AppIconButton(
                         tooltip: 'Re-scan',
                         icon: const Icon(Icons.refresh_rounded),
                         onPressed: _scanVariants,
@@ -520,7 +521,7 @@ class _AppVariantsSheetState extends State<_AppVariantsSheet> {
                           ),
                         ),
                       const Spacer(),
-                      FilledButton.tonal(
+                      AppFilledButton.tonal(
                         onPressed: () => Navigator.of(context).pop(),
                         child: Text(tr('close')),
                       ),

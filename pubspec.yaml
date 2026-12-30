@@ -16,7 +16,7 @@ dependencies:
 
   path_provider: ^2.1.6
   flutter_fgbg: ^0.8.0
-  flutter_local_notifications: ^22.3.0
+  flutter_local_notifications: ^23.0.4
   provider: ^6.1.5+1
   http: ^1.6.0
   cronet_http: ^1.10.0
@@ -30,7 +30,7 @@ dependencies:
   permission_handler: ^13.0.2
   fluttertoast: ^10.0.0
   device_info_plus: ^13.2.0
-  file_picker: ^12.3.0
+  file_picker: ^13.5.0
   animations: ^3.0.0
   loading_indicator_m3e: ^0.1.1
   material_new_shapes: 1.0.0
@@ -69,23 +69,25 @@ dependencies:
       url: https://github.com/ImranR98/shizuku_apk_installer
       ref: 447d88a0d134ec80d986064fdf458b55644d2ab3
   markdown: ^7.3.1
-  flutter_typeahead: ^6.0.0
+  flutter_typeahead: ^7.0.1
   battery_plus: ^7.1.1
   flutter_charset_detector: ^6.0.0
-  protobuf: ^5.1.0
+  protobuf: ^6.1.0
   flutter_markdown_plus: ^1.0.12
-  background_fetch: ^1.7.0
+  background_fetch: ^2.0.1
   flutter_foreground_task: ^11.0.3
-  shimmer: ^3.0.0
-  introduction_screen: ^4.0.0
-  sentry_flutter: ^8.14.2
-  flutter_secure_storage: ^10.2.0
+  shimmer: ^4.0.0
+  introduction_screen: ^5.0.1
+  sentry_flutter: ^10.7.0
+  # Stay on 10.x: 11 drops the Jetpack backend and the old ciphers without
+  # migrating them, so credentials saved by older builds would be lost.
+  flutter_secure_storage: ^10.3.4
   pointycastle: ^3.9.1
   flutter_js: ^0.8.7
-  home_widget: ^0.9.3
+  home_widget: ^0.10.0
   logger: ^2.8.0
 
-  xml: ^6.5.0
+  xml: ^7.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -544,6 +544,29 @@ class PlusSettingsProvider with ChangeNotifier {
       _getBool('plusEnablePopupSlider', defaultValue: false);
   set plusEnablePopupSlider(bool val) => _setBool('plusEnablePopupSlider', val);
 
+  /// Button look under the M3E theme (see [ButtonStyleMode]). The new looks are
+  /// opt-in.
+  ButtonStyleMode get plusButtonStyleMode {
+    final str = _getString(
+      'plusButtonStyleMode',
+      defaultValue: ButtonStyleMode.standard.name,
+    );
+    return ButtonStyleMode.values.firstWhere(
+      (e) => e.name == str,
+      orElse: () => ButtonStyleMode.standard,
+    );
+  }
+
+  set plusButtonStyleMode(ButtonStyleMode val) =>
+      _setString('plusButtonStyleMode', val.name);
+
+  /// How far press-morph buttons tighten their corners while pressed:
+  /// 0.2 = barely, 0.9 = nearly square. Pressed radius = rest * (1 - depth).
+  double get plusButtonMorphDepth =>
+      _getDouble('plusButtonMorphDepth', defaultValue: 0.5).clamp(0.2, 0.9);
+  set plusButtonMorphDepth(double val) =>
+      _setDouble('plusButtonMorphDepth', val);
+
   /// Visual presentation style for app description and about info
   AppDescriptionStyle get plusAppDescriptionStyle {
     final str = _getString(
@@ -906,6 +929,18 @@ class PlusSettingsProvider with ChangeNotifier {
       _getBool('plusUpdateExpressiveBadge', defaultValue: false);
   set plusUpdateExpressiveBadge(bool val) =>
       _setBool('plusUpdateExpressiveBadge', val);
+
+  /// On grid tiles, put the update action in a slim pill around the app's
+  /// name instead of a badge or a version pill. Wins over
+  /// [plusUpdateExpressiveBadge] there.
+  bool get plusUpdateTitlePill =>
+      _getBool('plusUpdateTitlePill', defaultValue: true);
+  set plusUpdateTitlePill(bool val) => _setBool('plusUpdateTitlePill', val);
+
+  /// How many lines an app's name may use in the grid and the list.
+  int get plusAppNameLines =>
+      _getInt('plusAppNameLines', defaultValue: 2).clamp(1, 3);
+  set plusAppNameLines(int val) => _setInt('plusAppNameLines', val.clamp(1, 3));
 
   /// Add a subtle rim border to app icons so icons with transparent or white
   /// backgrounds don't dissolve into the card background.

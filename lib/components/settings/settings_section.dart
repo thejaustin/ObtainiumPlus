@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:obtainium/components/common/app_buttons.dart';
 import 'package:obtainium/components/common/scale_touch_wrapper.dart';
 import 'package:obtainium/components/settings/expressive_settings_group.dart';
 import 'package:obtainium/components/settings/settings_row.dart';
@@ -266,7 +267,7 @@ class _ResetButton extends StatelessWidget {
   Widget build(BuildContext context) => ScaleTouchWrapper(
     hapticOnPressDown: true,
     scaleDownFactor: 0.88,
-    child: IconButton(
+    child: AppIconButton(
       icon: const Icon(Icons.restore_rounded, size: 20),
       onPressed: onReset,
       tooltip: tr('resetToDefault'),
