@@ -7,6 +7,16 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-30 (night) — Claude: silent installs, grid tiles
+
+- **#486 must not merge until a silent background install is proven with the app closed** (owner raised it): the background check fix turns silent updates back on for everyone, they are on by default.
+- Partly proven in the debug app with a throwaway (Privacy Friendly Dicer 1.7.4 -> 2.0.0, Shizuku): opening the app started the background check, which installed the update without a prompt a few seconds after the app's screen closed. The process was still alive. Not proven: a job that starts with the app closed and installs.
+- That run also logged "BG update task timed out" about 16 s after the job was configured, while the install went on and finished. So Android may end the job early; the process can then be killed in the middle of longer downloads. Worth a look.
+- Grid tiles: with 5 columns and display density 712 every tile was an error pill (`clamp` with crossed limits in `app_grid_tile.dart`). On main too. Fixed in `84fa2ad43`, test fails without the fix. Full suite not run since, and not looked at on screen again.
+- Three name lines looked at in the grid on the hidden screen: fine. List view not looked at.
+
+---
+
 ## 2026-12-30 (later) — Claude: background checks ran on an empty app list
 
 - Second cause, besides the missing headless registration: `2d3045bba` (2026-07-17) moved the check to `BackgroundUpdateService` and dropped `await appsProvider.loadApps()`. An `AppsProvider(isBg: true)` doesn't load the list itself, so every scheduled run had nothing to check and ended without an error. Same code path when the app is open; on `main` (p38) too.
@@ -14,7 +24,7 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 - Fix: `loadAppsWithInstallState()` (waits for installed versions too), called in `_bgUpdateCheckImpl`. Tests: `test/background_loads_apps_test.dart`.
 - Proven in the debug app, process killed, job forced: 166 apps checked in about 13 s, "Updates available" notification shown. Android then stopped the job during the retry of 6 failed apps ("timed out"; thermal status had gone to 2, probably the reason), so that run did not reach the end.
 - Not tested: silent installs from the background. `enableBackgroundUpdates` is on by default, so they start happening again with this fix; it was switched off in the debug app for the test. A check waiting for its normal schedule (not forced) was not watched either.
-- Analyze 0 errors, full suite 1,107 passed. Not pushed; dev-965 on the main app does not have this fix.
+- Analyze 0 errors, full suite 1,107 passed. Pushed as `f518405d4`; dev-965 on the main app does not have this fix.
 
 ---
 
