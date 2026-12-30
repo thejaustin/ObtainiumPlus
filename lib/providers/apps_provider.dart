@@ -2245,7 +2245,17 @@ class AppsProvider with ChangeNotifier {
       notifyListeners();
     }
     // Phase 2 runs detached so the app list is immediately interactive.
-    unawaited(_loadAppsPhase2(singleId));
+    unawaited(_installStateLoad = _loadAppsPhase2(singleId));
+  }
+
+  Future<void>? _installStateLoad;
+
+  /// [loadApps], then waits until installed versions are known too. For the
+  /// background check, which has no UI to keep responsive and decides what to
+  /// update from the installed versions.
+  Future<void> loadAppsWithInstallState() async {
+    await loadApps();
+    await _installStateLoad;
   }
 
   /// Resume after >30 s in the background: app data only changes on disk if

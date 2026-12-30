@@ -7,6 +7,17 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-30 (later) — Claude: background checks ran on an empty app list
+
+- Second cause, besides the missing headless registration: `2d3045bba` (2026-07-17) moved the check to `BackgroundUpdateService` and dropped `await appsProvider.loadApps()`. An `AppsProvider(isBg: true)` doesn't load the list itself, so every scheduled run had nothing to check and ended without an error. Same code path when the app is open; on `main` (p38) too.
+- Seen on dev-965: headless code started, finished 0.08 s later.
+- Fix: `loadAppsWithInstallState()` (waits for installed versions too), called in `_bgUpdateCheckImpl`. Tests: `test/background_loads_apps_test.dart`.
+- Proven in the debug app, process killed, job forced: 166 apps checked in about 13 s, "Updates available" notification shown. Android then stopped the job during the retry of 6 failed apps ("timed out"; thermal status had gone to 2, probably the reason), so that run did not reach the end.
+- Not tested: silent installs from the background. `enableBackgroundUpdates` is on by default, so they start happening again with this fix; it was switched off in the debug app for the test. A check waiting for its normal schedule (not forced) was not watched either.
+- Analyze 0 errors, full suite 1,107 passed. Not pushed; dev-965 on the main app does not have this fix.
+
+---
+
 ## 2026-12-30 — Claude: black screen on start fixed
 
 - Cause: `findStandardFormatsForVersion` in `lib/utils/version_utils.dart` compiled and ran every standard version pattern (thousands) on each call, several times per app, before the first frame (`_loadAppsPhase2`, `findAllPendingUpdates` from the widget data and from `HomePage.build`). `main` (p38) has the same code, so released builds are affected; it does not come from #486.
