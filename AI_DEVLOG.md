@@ -7,6 +7,18 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-30 — Claude: black screen on start fixed
+
+- Cause: `findStandardFormatsForVersion` in `lib/utils/version_utils.dart` compiled and ran every standard version pattern (thousands) on each call, several times per app, before the first frame (`_loadAppsPhase2`, `findAllPendingUpdates` from the widget data and from `HomePage.build`). `main` (p38) has the same code, so released builds are affected; it does not come from #486.
+- Fix: results kept per version shape (digit runs cut to three), patterns compiled on first use and skipped when their fixed text is missing. `test/standard_format_cache_test.dart` compares it with the plain method.
+- Measured in the debug app with the 166-app backup, cold start: longest freeze 639 skipped frames before, 97 and 207 (two starts) after; version matching is gone from the CPU profile. Not measured yet in a release build.
+- The secure storage "bad base-64" error is still logged on every start in the debug app; it was not the cause of the freeze.
+- Profile method: start with `--ez enable-dart-profiling true --ez profile-startup true --ez disable-service-auth-codes true --ei vm-service-port 45678`, then fetch `getCpuSamples` over plain HTTP.
+- The debug app now holds a copy of the 166 apps with scheduled checks off. Its earlier data: `~/.cache/obtprof/debug-*-before.*`.
+- Analyze 0 errors, full suite 1,105 passed.
+
+---
+
 ## 2026-12-29 (evening) — Claude: slow start (black screen), floating nav bar
 
 **Open, first after /clear: the app shows a black screen for 6-16 s on a cold start.** #486 must not merge before this is understood.

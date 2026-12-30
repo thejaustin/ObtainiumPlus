@@ -49,22 +49,76 @@ List<String> generateStandardVersionRegExStrings() {
 List<String> standardVersionRegExStrings =
     generateStandardVersionRegExStrings();
 
-Set<String> findStandardFormatsForVersion(String version, bool strict) {
-  // If !strict, even a substring match is valid
-  Set<String> results = {};
-  for (var pattern in standardVersionRegExStrings) {
+/// One standard version pattern, compiled the first time it is needed.
+class _StandardFormat {
+  _StandardFormat(this.pattern)
+    : _literals = pattern
+          .split(RegExp(r'\[[^\]]*\][+?]?'))
+          .map((part) => part.replaceAll(r'\', ''))
+          .where((part) => part.isNotEmpty)
+          .toList();
+
+  final String pattern;
+
+  /// Fixed text every match contains ('-', 'beta', ...). Checking it first
+  /// rules out most patterns without compiling or running a regex.
+  final List<String> _literals;
+
+  late final RegExp? _strict = _compile('^$pattern\$');
+  late final RegExp? _loose = _compile(pattern);
+
+  static RegExp? _compile(String source) {
     try {
-      if (RegExp(
-        '${strict ? '^' : ''}$pattern${strict ? '\$' : ''}',
-      ).hasMatch(version)) {
-        results.add(pattern);
-      }
+      return RegExp(source);
     } catch (_) {
       // Skip patterns that fail to compile (e.g. adjacent quantifiers from
       // certain basic+suffix+final combinations). Fixes OBTAINIUMPLUS-1.
+      return null;
     }
   }
-  return results;
+
+  bool matches(String shape, bool strict) {
+    for (final literal in _literals) {
+      if (!shape.contains(literal)) return false;
+    }
+    return (strict ? _strict : _loose)?.hasMatch(shape) ?? false;
+  }
+}
+
+final List<_StandardFormat> _standardFormats = [
+  for (final pattern in standardVersionRegExStrings.toSet())
+    _StandardFormat(pattern),
+];
+
+final RegExp _digitRunRegExp = RegExp('[0-9]+');
+final Map<String, Set<String>> _strictFormatCache = {};
+final Map<String, Set<String>> _looseFormatCache = {};
+const int _maxFormatCacheSize = 2048;
+
+/// The shape of [version]: which digits it has doesn't matter to the standard
+/// formats, only how many are in a row. No format has more than three
+/// `[0-9]+` next to each other, so longer runs match exactly like three.
+String _versionShape(String version) => version.replaceAllMapped(
+  _digitRunRegExp,
+  (m) => '000'.substring(0, (m.end - m.start).clamp(1, 3)),
+);
+
+/// The standard formats [version] matches. If not [strict], a substring match
+/// is enough. The returned set is shared and can't be modified.
+///
+/// There are thousands of formats and this runs several times per app before
+/// the first frame, so results are kept per version shape. Without that, a
+/// list of 166 apps kept the screen black for several seconds on every start.
+Set<String> findStandardFormatsForVersion(String version, bool strict) {
+  final cache = strict ? _strictFormatCache : _looseFormatCache;
+  final shape = _versionShape(version);
+  final cached = cache[shape];
+  if (cached != null) return cached;
+  if (cache.length >= _maxFormatCacheSize) cache.clear();
+  return cache[shape] = Set.unmodifiable({
+    for (final format in _standardFormats)
+      if (format.matches(shape, strict)) format.pattern,
+  });
 }
 
 MapEntry<bool, String>? reconcileVersionDifferences(
