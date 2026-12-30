@@ -471,6 +471,45 @@ void main() {
       }
     });
 
+    // The same tiles used to cut the second name line in half.
+    testWidgets('very low tiles show every name line in full', (tester) async {
+      final cut = <String>[];
+      for (final scale in [0.85, 1.0, 1.3, 1.6]) {
+        for (final base in [50.0, 59.0, 66.0, 74.0]) {
+          for (final lines in [1, 2, 3]) {
+            for (final hasUpdate in [true, false]) {
+              await tester.pumpWidget(const SizedBox());
+              await pumpTile(
+                tester,
+                titlePill: true,
+                hasUpdate: hasUpdate,
+                appName: 'A B C D E F G H',
+                lines: lines,
+                textScale: scale,
+                width: base,
+                height: AppGridDelegate.tileHeight(
+                  base,
+                  lines,
+                  AppGridDelegate.lineHeightFor(TextScaler.linear(scale)),
+                ),
+                cardless: true,
+              );
+              final text = tester.renderObject<RenderBox>(
+                find.text('A B C D E F G H'),
+              );
+              final missing =
+                  text.getMaxIntrinsicHeight(text.size.width) -
+                  text.size.height;
+              if (missing > 0.5) {
+                cut.add('scale $scale base $base lines $lines: $missing');
+              }
+            }
+          }
+        }
+      }
+      expect(cut, isEmpty);
+    });
+
     testWidgets('leaves apps without an update alone', (tester) async {
       await pumpTile(tester, titlePill: true, hasUpdate: false);
       expect(name, findsOneWidget);

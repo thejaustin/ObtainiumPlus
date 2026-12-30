@@ -27,7 +27,7 @@ All notable changes to Obtainium+ are documented in this file.
 - **Smoother Update Progress**: The update-check bar and counter glide between steps instead of jumping, a live "N updates found" pill appears as updates turn up, and the progress strips on app tiles fade in and out. The bulk download bar also eases between steps.
 
 ### 🎨 Polish
-- **Grid Tiles Show on Large Display Sizes**: With many columns and a large display size, every tile in the grid could turn into a plain red shape instead of the app. Fixed.
+- **Grid Tiles Show on Large Display Sizes**: With many columns and a large display size, every tile in the grid could turn into a plain red shape instead of the app. Tiles now also keep enough height to show app names without cutting them off.
 - **Floating Navigation Bar Follows Your Corners**: The floating bar's background and the highlight behind the selected tab now follow your corner radius and shape settings. Icons without a label sit in the middle of the bar, long labels shrink to fit, the bar grows with large text, and screen readers announce each tab once.
 - **App Font Everywhere**: Buttons, chips, segmented buttons, dialogs, snackbars, tooltips, badges, input labels, the slider value bubble and the navigation bar now use the app's font (or your chosen system font). Before this fix, they used Android's default font, so they didn't match the rest of the app.
 - **Matching Shapes in Dialogs**: The time pickers in the update schedule and quiet hours dialogs, and the GitHub token check result, now follow your corner-radius setting and Material 3 Expressive shapes.

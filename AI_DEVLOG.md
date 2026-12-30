@@ -7,6 +7,16 @@ Flutter app (Dart). Project at `/data/data/com.termux/files/home/ObtainiumPlus/`
 
 ---
 
+## 2026-12-30 (after midnight) — Claude: silent install with the app closed, proven
+
+- Debug app killed, no screen: Android's scheduler started `FetchJobService` at 00:38:07 and Dicer went 1.7.4 -> 2.0.0 at 00:38:24 without a prompt (Shizuku). `am_proc_start` shows `bound-service`, no activity was created. The #486 blocker is cleared.
+- Android stopped the first job 2 s in with stopReason 4 (device state; the phone was hot). The check and install carried on because the process stayed alive. Open risk: a long download can be cut off if the process is killed after such a stop.
+- Grid at density 712 looked at on the hidden screen: the error pills are gone, but the second name line was cut in half. Small tiles now have a least height (`AppGridDelegate._minSmallHeight`) and the line height is rounded like the text layout. Test "very low tiles show every name line in full" fails without it.
+- VScreen gives NO_FRAME after a density change; `screencap -d <SurfaceFlinger id>` of the hidden display works.
+- Dicer uninstalled, `enableBackgroundUpdates` false and `updateInterval` 0 in the debug app.
+
+---
+
 ## 2026-12-30 (night) — Claude: silent installs, grid tiles
 
 - **#486 must not merge until a silent background install is proven with the app closed** (owner raised it): the background check fix turns silent updates back on for everyone, they are on by default.

@@ -176,15 +176,30 @@ class AppGridDelegate extends SliverGridDelegateWithFixedCrossAxisCount {
 
   /// Height of one line of a small tile's name at the user's text size.
   static double lineHeightOf(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10.5) * 1.18;
+      lineHeightFor(MediaQuery.textScalerOf(context));
+
+  /// Rounded, because text is laid out in lines of whole pixels.
+  static double lineHeightFor(TextScaler scaler) =>
+      (scaler.scale(10.5) * 1.18).roundToDouble();
 
   /// Height a small tile gains for its extra name lines.
   static double extraHeight(int titleLines, double lineHeight) =>
       (titleLines - 1) * lineHeight;
 
+  /// Least height that fits the icon and one name line in its update pill.
+  ///
+  /// 18 is the padding and gaps around them. The icon is 32, or 60% of the
+  /// width less 8 on wider tiles, where the second value takes over.
+  static double _minSmallHeight(double lineHeight) => min(
+    max(18 + 32 + lineHeight, (18 - 4.8 + lineHeight) / 0.4),
+    compactHeight - 1,
+  );
+
   static double tileHeight(double base, int titleLines, double lineHeight) {
     final extra = extraHeight(titleLines, lineHeight);
-    if (base < compactHeight) return base + extra;
+    if (base < compactHeight) {
+      return max(base, _minSmallHeight(lineHeight)) + extra;
+    }
     // Stay above the tallest small tile, so a tile can tell which it is.
     return max(
       base + max(0, titleLines - 2) * lineHeight,
